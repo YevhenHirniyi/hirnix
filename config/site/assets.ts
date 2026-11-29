@@ -102,8 +102,8 @@ export interface SiteVideo {
  */
 export const HERO_VIDEOS: Partial<Record<Locale, SiteVideo>> = {
   uk: {
-    src: '/video/hero-demo-uk.mp4',
-    poster: '/video/hero-demo-uk-poster.webp',
+    src: '/video/hero-demo-uk-v2.mp4',
+    poster: '/video/hero-demo-uk-v2-poster.webp',
     width: 1280,
     height: 720,
     label: 'Демонстрація Hirnix: онлайн-запис клієнта, календар, клієнтська база, послуги, аналітика й маркетинг',
