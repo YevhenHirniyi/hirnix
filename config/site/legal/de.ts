@@ -168,8 +168,8 @@ export const deLegal: LegalCopy = {
   },
 
   consent: {
-    title: 'Cookies auf dieser Website',
-    text: 'Wir nutzen Plerdy, um zu sehen, wie die Website genutzt wird, und Meta Pixel, um unsere Werbung zu messen. Beide werden nur mit Ihrer Einwilligung aktiviert. Anonymisierte Statistiken ohne Cookies laufen immer.',
+    title: 'Diese Website verwendet Cookies',
+    text: 'Wir verwenden Cookies, um die Nutzung der Website zu analysieren und die Wirkung unserer Werbung zu messen.',
     policyLink: 'Mehr erfahren',
     accept: 'Akzeptieren',
     reject: 'Ablehnen',

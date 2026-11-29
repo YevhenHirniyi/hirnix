@@ -168,8 +168,8 @@ export const plLegal: LegalCopy = {
   },
 
   consent: {
-    title: 'Cookies na stronie',
-    text: 'Używamy Plerdy, aby widzieć, jak ludzie korzystają ze strony, oraz Meta Pixel do pomiaru reklam. Włączą się tylko za Twoją zgodą. Anonimowe statystyki bez cookies działają zawsze.',
+    title: 'Ta strona używa cookies',
+    text: 'Używamy cookies do analizy ruchu na stronie i pomiaru skuteczności reklam.',
     policyLink: 'Więcej',
     accept: 'Akceptuję',
     reject: 'Odrzuć',

@@ -168,8 +168,8 @@ export const csLegal: LegalCopy = {
   },
 
   consent: {
-    title: 'Cookies na webu',
-    text: 'Používáme Plerdy, abychom viděli, jak lidé web používají, a Meta Pixel k měření reklamy. Zapnou se jen s vaším souhlasem. Anonymní statistiky bez cookies běží vždy.',
+    title: 'Tento web používá cookies',
+    text: 'Cookies používáme k analýze návštěvnosti webu a měření účinnosti reklamy.',
     policyLink: 'Více informací',
     accept: 'Souhlasím',
     reject: 'Odmítnout',
