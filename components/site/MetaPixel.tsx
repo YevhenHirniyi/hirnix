@@ -5,8 +5,8 @@ import { MetaPixelRouteTracker } from "@/components/site/MetaPixelRouteTracker";
 const PIXEL_ID = "2138726340065670";
 
 /**
- * Meta (Facebook) Pixel. Rendered on the server so the snippet and <noscript>
- * fallback are in the static HTML of every locale. The init snippet fires the
+ * Meta (Facebook) Pixel. Mounted by ConsentTrackers only after cookie consent; no <noscript>
+ * fallback, since without JS there is no way to consent. The init snippet fires the
  * first PageView; the tracker sends one on each App Router navigation.
  */
 export function MetaPixel() {
@@ -24,16 +24,6 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
 fbq('init', '${PIXEL_ID}');
 fbq('track', 'PageView');`}
       </Script>
-      <noscript>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          height="1"
-          width="1"
-          style={{ display: "none" }}
-          alt=""
-          src={`https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1`}
-        />
-      </noscript>
       <Suspense fallback={null}>
         <MetaPixelRouteTracker />
       </Suspense>

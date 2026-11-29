@@ -591,6 +591,8 @@ section { position: relative; }
 .hx-footer-col a:focus-visible, .hx-footer-bottom .legal a:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; border-radius: 4px; }
 .hx-footer-col span { font-size: 14px; color: var(--text-muted); }
 .hx-footer-bottom { border-top: 1px solid var(--border-light); padding-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-muted); }
+.hx-footer-company { flex-basis: 100%; margin: 0; line-height: 1.6; color: var(--text-muted); }
+.hx-footer-company strong { font-weight: 600; color: var(--text-secondary); }
 .hx-footer-bottom .legal a { color: var(--text-secondary); text-decoration: none; margin-right: 18px; }
 .hx-footer-bottom .legal a:hover { color: var(--text-primary); }
 

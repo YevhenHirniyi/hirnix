@@ -1,5 +1,9 @@
+import Link from 'next/link';
 import { Logo } from '@/components/Header';
 import contacts, { MESSENGERS } from '@/config/contacts';
+import { LEGAL } from '@/config/legal';
+import { getLegal } from '@/config/site/legal';
+import { ConsentSettingsLink } from '@/components/site/legal/ConsentBanner';
 import { getCopy } from '@/config/site/copy';
 import { localePath, type Locale } from '@/config/site/i18n';
 import { FEATURE_KEYS, LOGIN_URL, ROUTES, SEGMENT_KEYS, type RouteKey } from '@/config/site/routes';
@@ -53,11 +57,21 @@ export function SiteFooter({ locale }: { locale: Locale }) {
         </div>
 
         <div className="hx-footer-bottom">
+          {/* Provider details required on a Czech business website. */}
+          <p className="hx-footer-company">
+            {t.legal.provider}: <strong>{LEGAL.name}</strong> — {t.legal.entity} ({LEGAL.form})
+            {' · '}IČO {LEGAL.ico}
+            {' · '}{LEGAL.street}, {LEGAL.postalCode} {LEGAL.city}, {t.legal.country}
+            {' · '}{t.legal.register}
+            {/* Czech copy already names the register in Czech. */}
+            {locale !== 'cs' && ` (${LEGAL.register})`}
+          </p>
           <div>{t.copyright}</div>
           <div className="legal">
-            {/* Legal pages exist in Ukrainian only for now. */}
-            <a href={ROUTES.privacy.path}>{c.routes.privacy.label}</a>
-            <a href={ROUTES.cookies.path}>{c.routes.cookies.label}</a>
+            <a href={localePath(locale, ROUTES.privacy.path)}>{c.routes.privacy.label}</a>
+            <a href={localePath(locale, ROUTES.cookies.path)}>{c.routes.cookies.label}</a>
+            <ConsentSettingsLink label={getLegal(locale).consent.settings} />
+            {locale === 'de' && <Link href="/de/impressum">Impressum</Link>}
           </div>
         </div>
       </div>

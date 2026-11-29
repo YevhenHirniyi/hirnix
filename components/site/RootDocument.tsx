@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
-import Script from "next/script";
-import { MetaPixel } from "@/components/site/MetaPixel";
+import { ConsentBanner } from "@/components/site/legal/ConsentBanner";
+import { ConsentTrackers } from "@/components/site/legal/ConsentTrackers";
+import { getLegal } from "@/config/site/legal";
+import { DEFAULT_LOCALE, isLocale, localePath } from "@/config/site/i18n";
+import { ROUTES } from "@/config/site/routes";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { BRAND, SITE, ogImagePath } from "@/config/seo";
@@ -60,27 +63,15 @@ export const rootViewport: Viewport = {
 };
 
 export function RootDocument({ lang, children }: { lang: string; children: React.ReactNode }) {
+  const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   return (
     <html lang={lang} className={manrope.variable}>
       <body>
         {children}
         <Analytics />
         <SpeedInsights />
-        <MetaPixel />
-        <Script id="plerdy" strategy="afterInteractive">
-          {`(function(w,d){
-  if(w.__plerdyCode)return;
-  w.__plerdyCode=1;
-  w._protocol=w.location.protocol=="https:"?"https://":"http://";
-  w._site_hash_code="88bde5cc61a4360ca02023839010e6a8";
-  w._suid=80669;
-  var s=d.createElement("script");
-  s.async=true;
-  s.referrerPolicy="strict-origin-when-cross-origin";
-  s.src="https://a.plerdy.com/public/js/click/main.js?v="+Math.random();
-  d.head.appendChild(s);
-})(window,document);`}
-        </Script>
+        <ConsentTrackers />
+        <ConsentBanner t={getLegal(locale).consent} policyHref={localePath(locale, ROUTES.cookies.path)} />
       </body>
     </html>
   );

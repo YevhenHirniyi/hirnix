@@ -39,7 +39,7 @@ export function ContactSection({ locale, page, intent, eyebrow, title, lead, sub
               optionalLabel={c.ui.optional}
               locale={locale}
               demoHref={localePath(locale, ROUTES.demo.path)}
-              privacyHref={ROUTES.privacy.path}
+              privacyHref={localePath(locale, ROUTES.privacy.path)}
               page={page}
               intent={intent}
               submitLabel={submitLabel}

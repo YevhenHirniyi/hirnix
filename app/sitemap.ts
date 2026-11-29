@@ -21,9 +21,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }));
   });
 
-  return [
-    ...localized,
-    { url: url(ROUTES.privacy.path), lastModified: ROUTES.privacy.updated },
-    { url: url(ROUTES.cookies.path), lastModified: ROUTES.cookies.updated },
-  ];
+  return localized;
 }

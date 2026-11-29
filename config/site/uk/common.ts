@@ -57,6 +57,7 @@ export const common = {
     companyHeading: 'Hirnix',
     contactsHeading: 'Звʼязок',
     copyright: `© ${new Date().getFullYear()} Hirnix`,
+    legal: { provider: 'Постачальник сервісу', entity: 'фізична особа-підприємець у Чехії', country: 'Чехія', register: 'Зареєстрований у Чеському реєстрі підприємців' },
   },
 
   /** Caption under every product screenshot. */

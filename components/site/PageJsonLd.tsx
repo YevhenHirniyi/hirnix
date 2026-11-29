@@ -1,5 +1,6 @@
 import { SITE, absoluteUrl } from '@/config/seo';
 import contacts from '@/config/contacts';
+import { LEGAL } from '@/config/legal';
 import { getCopy } from '@/config/site/copy';
 import { LOCALES, localePath, type Locale } from '@/config/site/i18n';
 import { FEATURE_KEYS } from '@/config/site/routes';
@@ -31,6 +32,15 @@ export function PageJsonLd({ locale, breadcrumbs, faq, site }: Props) {
         '@type': 'Organization',
         '@id': `${SITE.url}/#organization`,
         name: 'Hirnix',
+        legalName: LEGAL.name,
+        identifier: { '@type': 'PropertyValue', propertyID: 'IČO', value: LEGAL.ico },
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: LEGAL.street,
+          postalCode: LEGAL.postalCode,
+          addressLocality: LEGAL.city,
+          addressCountry: LEGAL.countryCode,
+        },
         url: SITE.url,
         logo: absoluteUrl('/icon-512.png'),
         email: contacts.emailDisplay,

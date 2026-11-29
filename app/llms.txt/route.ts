@@ -3,6 +3,7 @@ import contacts from '@/config/contacts';
 import { getCopy } from '@/config/site/copy';
 import { LOCALES, LOCALE_NAME, localePath } from '@/config/site/i18n';
 import { LOCALIZED_KEYS, ROUTES } from '@/config/site/routes';
+import { getLegal } from '@/config/site/legal';
 
 /**
  * /llms.txt (llmstxt.org): a plain-markdown map of the site for AI assistants
@@ -40,9 +41,10 @@ export function GET() {
   for (const locale of LOCALES) {
     const copy = getCopy(locale);
     lines.push(`## Pages — ${LOCALE_NAME[locale]}`, '');
+    const legal = getLegal(locale);
     for (const key of LOCALIZED_KEYS) {
       if (!ROUTES[key].live) continue;
-      const { title, description } = copy[key].meta;
+      const { title, description } = key === 'privacy' || key === 'cookies' ? legal[key].meta : copy[key].meta;
       lines.push(`- [${title}](${url(localePath(locale, ROUTES[key].path))}): ${description}`);
     }
     lines.push('');
