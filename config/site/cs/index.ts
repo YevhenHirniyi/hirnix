@@ -84,9 +84,9 @@ export const cs: SiteCopy = {
       emailLabel: 'E-mail',
       emailPlaceholder: 'hello@example.com',
       emailInvalid: 'Zkontrolujte e-mailovou adresu — zdá se, že je v ní překlep.',
-      contactHint: 'Stačí jeden kontakt — telefon nebo e-mail.',
       nameRequired: 'Uveďte prosím, jak vás oslovovat.',
-      contactRequired: 'Uveďte telefon nebo e-mail, abychom vám mohli odpovědět.',
+      phoneRequired: 'Vyplňte telefonní číslo.',
+      emailRequired: 'Vyplňte e-mail.',
       formatLabel: 'Jak pracujete',
       formatOptions: [
         { value: 'solo', label: 'Pracuji samostatně' },
@@ -577,19 +577,19 @@ export const cs: SiteCopy = {
       eyebrow: 'Další krok',
       h2: 'Jak získat nabídku',
       steps: [
-        { title: 'Pošlete dotaz', body: 'Jméno a telefon nebo e-mail. Způsob práce uveďte, pokud chcete, abychom se připravili předem.' },
+        { title: 'Pošlete dotaz', body: 'Jméno, telefon a e-mail. Způsob práce uveďte, pokud chcete, abychom se připravili předem.' },
         { title: 'Upřesníme podrobnosti', body: 'Ozveme se vám a položíme pár otázek k vaší práci.' },
         { title: 'Pošleme nabídku', body: 'Vysvětlíme, co spuštění obsahuje, a domluvíme podmínky. Rozhodnutí je na vás.' },
       ],
     },
-    form: { eyebrow: 'Dotaz', h2: 'Získat nabídku', lead: 'Stačí jméno a telefon nebo e-mail.', submit: 'Získat nabídku' },
+    form: { eyebrow: 'Dotaz', h2: 'Získat nabídku', lead: 'Stačí jméno, telefon a e-mail.', submit: 'Získat nabídku' },
     faq: {
       eyebrow: 'Otázky',
       h2: 'Otázky k podmínkám',
       items: [
         { q: 'Je k dispozici zkušební období zdarma?', a: 'Ano, první 2 týdny jsou zdarma. Během nich můžete v Hirnixu pracovat se svými rezervacemi a klienty.' },
         { q: 'Proč nemáte jeden balíček pro všechny?', a: 'Mistři a studia pracují různě: jiný počet lidí, služeb i potřeb na nastavení. Proto připravujeme nabídku pro konkrétní podnik, místo abychom ho tlačili do šablony.' },
-        { q: 'Co potřebujete k přípravě nabídky?', a: 'Jméno a telefon nebo e-mail. Když rovnou uvedete, jak pracujete — sami, nebo s týmem —, nabídka se připraví snáz.' },
+        { q: 'Co potřebujete k přípravě nabídky?', a: 'Jméno, telefon a e-mail. Když rovnou uvedete, jak pracujete — sami, nebo s týmem —, nabídka se připraví snáz.' },
         { q: 'Zavazuje mě dotaz k něčemu?', a: 'Ne. Dotaz jen znamená, že připravíme nabídku a odpovíme na vaše otázky.' },
         { q: 'S kým uzavírám dohodu?', a: 'S poskytovatelem služby Hirnix: Yevhen Hirnyi, OSVČ, IČO 30312345, zapsaný v živnostenském rejstříku. Podmínky spuštění sjednáváme písemnou smlouvou. Úplné údaje najdete v patičce každé stránky.' },
         { q: 'Pracujete i s podniky s více specialisty?', a: 'Popište svůj formát v dotazu — posoudíme ho zvlášť.' },
@@ -614,6 +614,6 @@ export const cs: SiteCopy = {
       ],
     },
     login: { h2: 'Už Hirnix používáte?', body: 'Přihlaste se do svého účtu a pracujte s rezervacemi, klienty a nastavením.', cta: 'Přihlásit se do účtu' },
-    form: { eyebrow: 'Kontakt', h2: 'Pošlete dotaz', lead: 'Stačí jméno a telefon nebo e-mail. Pokud chcete, připište pár slov o svém podniku.', submit: 'Odeslat dotaz' },
+    form: { eyebrow: 'Kontakt', h2: 'Pošlete dotaz', lead: 'Stačí jméno, telefon a e-mail. Pokud chcete, připište pár slov o svém podniku.', submit: 'Odeslat dotaz' },
   },
 };

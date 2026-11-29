@@ -87,9 +87,9 @@ export const pl: SiteCopy = {
       emailLabel: 'E-mail',
       emailPlaceholder: 'hello@example.com',
       emailInvalid: 'Sprawdź adres e-mail — wygląda na to, że jest w nim literówka.',
-      contactHint: 'Wystarczy jeden kontakt — telefon albo e-mail.',
       nameRequired: 'Podaj, jak masz na imię.',
-      contactRequired: 'Dodaj telefon albo e-mail, żebyśmy mogli odpowiedzieć.',
+      phoneRequired: 'Podaj numer telefonu.',
+      emailRequired: 'Podaj adres e-mail.',
       formatLabel: 'Jak pracujesz',
       formatOptions: [
         { value: 'solo', label: 'Samodzielnie' },
@@ -580,19 +580,19 @@ export const pl: SiteCopy = {
       eyebrow: 'Kolejny krok',
       h2: 'Jak otrzymać ofertę',
       steps: [
-        { title: 'Wysyłasz zgłoszenie', body: 'Imię i telefon lub e-mail. Dodaj, jak pracujesz, jeśli chcesz, żebyśmy przygotowali się wcześniej.' },
+        { title: 'Wysyłasz zgłoszenie', body: 'Imię, telefon i e-mail. Dodaj, jak pracujesz, jeśli chcesz, żebyśmy przygotowali się wcześniej.' },
         { title: 'Doprecyzowujemy szczegóły', body: 'Kontaktujemy się i zadajemy kilka pytań o Twoją pracę.' },
         { title: 'Wysyłamy ofertę', body: 'Wyjaśniamy, co obejmuje wdrożenie, i uzgadniamy warunki. Decyzja należy do Ciebie.' },
       ],
     },
-    form: { eyebrow: 'Zgłoszenie', h2: 'Otrzymaj ofertę', lead: 'Wystarczy imię i numer telefonu lub e-mail.', submit: 'Otrzymaj ofertę' },
+    form: { eyebrow: 'Zgłoszenie', h2: 'Otrzymaj ofertę', lead: 'Wystarczy imię, numer telefonu i e-mail.', submit: 'Otrzymaj ofertę' },
     faq: {
       eyebrow: 'Pytania',
       h2: 'Pytania o warunki',
       items: [
         { q: 'Czy jest okres bezpłatny?', a: 'Tak, pierwsze 2 tygodnie są bezpłatne. W tym czasie możesz pracować w Hirnix z własnymi rezerwacjami i klientami.' },
         { q: 'Dlaczego nie ma jednego pakietu dla wszystkich?', a: 'Specjaliści i salony pracują różnie: inna wielkość zespołu, inne usługi i potrzeby konfiguracji. Dlatego przygotowujemy ofertę dla konkretnego biznesu, zamiast wciskać go w szablon.' },
-        { q: 'Czego potrzebujecie, żeby przygotować ofertę?', a: 'Imienia i telefonu lub e-maila. Jeśli powiesz też, jak pracujesz — samodzielnie czy z zespołem — łatwiej przygotować ofertę.' },
+        { q: 'Czego potrzebujecie, żeby przygotować ofertę?', a: 'Imienia, telefonu i e-maila. Jeśli powiesz też, jak pracujesz — samodzielnie czy z zespołem — łatwiej przygotować ofertę.' },
         { q: 'Czy zgłoszenie mnie do czegoś zobowiązuje?', a: 'Nie. Zgłoszenie oznacza tylko, że przygotujemy ofertę i odpowiemy na Twoje pytania.' },
         { q: 'Z kim zawieram umowę?', a: 'Z dostawcą usługi Hirnix: Yevhen Hirnyi — przedsiębiorcą zarejestrowanym w Czechach (OSVČ, IČO 30312345, czeski rejestr przedsiębiorców). Warunki wdrożenia ustalamy w pisemnej umowie. Pełne dane znajdziesz w stopce każdej strony.' },
         { q: 'Czy pracujecie z firmami, które mają więcej niż kilku specjalistów?', a: 'Opisz swój model pracy w zgłoszeniu — ocenimy go osobno.' },
@@ -617,6 +617,6 @@ export const pl: SiteCopy = {
       ],
     },
     login: { h2: 'Korzystasz już z Hirnix?', body: 'Zaloguj się do konta, by pracować z rezerwacjami, klientami i ustawieniami.', cta: 'Zaloguj się do konta' },
-    form: { eyebrow: 'Kontakt', h2: 'Wyślij zgłoszenie', lead: 'Wystarczy imię i telefon lub e-mail. Jeśli chcesz, dodaj kilka słów o swoim biznesie.', submit: 'Wyślij zgłoszenie' },
+    form: { eyebrow: 'Kontakt', h2: 'Wyślij zgłoszenie', lead: 'Wystarczy imię, telefon i e-mail. Jeśli chcesz, dodaj kilka słów o swoim biznesie.', submit: 'Wyślij zgłoszenie' },
   },
 };

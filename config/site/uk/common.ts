@@ -94,9 +94,9 @@ export const common = {
     emailLabel: 'Email',
     emailPlaceholder: 'hello@example.com',
     emailInvalid: 'Перевірте адресу email — схоже, в ній помилка.',
-    contactHint: 'Достатньо одного з контактів — телефону або email.',
     nameRequired: 'Вкажіть, як до вас звертатися.',
-    contactRequired: 'Вкажіть телефон або email, щоб ми могли відповісти.',
+    phoneRequired: 'Вкажіть номер телефону.',
+    emailRequired: 'Вкажіть email.',
 
     formatLabel: 'Формат роботи',
     formatOptions: [

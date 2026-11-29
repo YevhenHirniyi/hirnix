@@ -32,7 +32,7 @@ export const deLegal: LegalCopy = {
         blocks: [
           { h4: 'Anfrage über das Formular auf der Website' },
           { ul: [
-            'Name, Telefon und/oder E-Mail (ein Kontakt genügt);',
+            'Name, Telefon und E-Mail;',
             'freiwillig: Arbeitsweise, Name des Unternehmens, Link zur Website oder zu Instagram, Kommentar;',
             'Angaben zur Anfrage: Seite und Schaltfläche, von der sie gesendet wurde, Sprache der Website und Kampagnenparameter (UTM), wenn Sie über einen Werbelink kamen.',
           ] },
@@ -104,7 +104,7 @@ export const deLegal: LegalCopy = {
       },
       {
         h: '7. Pflicht zur Bereitstellung',
-        blocks: ['Nein. Ohne Namen und mindestens einen Kontakt können wir Ihre Anfrage jedoch nicht beantworten. Die zusätzlichen Formularfelder sind freiwillig.'],
+        blocks: ['Nein. Ohne Namen, Telefon und E-Mail können wir Ihre Anfrage jedoch nicht beantworten. Die zusätzlichen Formularfelder sind freiwillig.'],
       },
       {
         h: '8. Änderungen',

@@ -87,9 +87,9 @@ export const de: SiteCopy = {
       emailLabel: 'E-Mail',
       emailPlaceholder: 'hallo@beispiel.de',
       emailInvalid: 'Bitte prüfen Sie die E-Mail-Adresse — sie scheint einen Tippfehler zu enthalten.',
-      contactHint: 'Ein Kontakt genügt — Telefon oder E-Mail.',
       nameRequired: 'Bitte geben Sie an, wie wir Sie ansprechen dürfen.',
-      contactRequired: 'Bitte geben Sie Telefon oder E-Mail an, damit wir antworten können.',
+      phoneRequired: 'Bitte geben Sie Ihre Telefonnummer an.',
+      emailRequired: 'Bitte geben Sie Ihre E-Mail-Adresse an.',
       formatLabel: 'Wie Sie arbeiten',
       formatOptions: [
         { value: 'solo', label: 'Ich arbeite allein' },
@@ -580,19 +580,19 @@ export const de: SiteCopy = {
       eyebrow: 'Nächster Schritt',
       h2: 'So erhalten Sie ein Angebot',
       steps: [
-        { title: 'Sie senden eine Anfrage', body: 'Name und Telefon oder E-Mail. Ihre Arbeitsweise, wenn wir uns vorbereiten sollen.' },
+        { title: 'Sie senden eine Anfrage', body: 'Name, Telefon und E-Mail. Ihre Arbeitsweise, wenn wir uns vorbereiten sollen.' },
         { title: 'Wir klären Details', body: 'Wir melden uns und stellen ein paar Fragen zu Ihrer Arbeit.' },
         { title: 'Wir senden das Angebot', body: 'Wir erklären, was die Einrichtung umfasst, und stimmen die Konditionen ab. Die Entscheidung liegt bei Ihnen.' },
       ],
     },
-    form: { eyebrow: 'Anfrage', h2: 'Angebot anfragen', lead: 'Name und Telefon oder E-Mail genügen.', submit: 'Angebot anfragen' },
+    form: { eyebrow: 'Anfrage', h2: 'Angebot anfragen', lead: 'Name, Telefon und E-Mail genügen.', submit: 'Angebot anfragen' },
     faq: {
       eyebrow: 'Fragen',
       h2: 'Fragen zu den Konditionen',
       items: [
         { q: 'Gibt es einen kostenlosen Zeitraum?', a: 'Ja, die ersten 2 Wochen sind kostenlos. In dieser Zeit arbeiten Sie mit Ihren eigenen Terminen und Kunden in Hirnix.' },
         { q: 'Warum gibt es kein Einheitspaket?', a: 'Selbstständige und Studios arbeiten unterschiedlich: andere Teamgröße, Leistungen und Einrichtungsbedarf. Deshalb erstellen wir ein Angebot für den konkreten Betrieb, statt ihn in eine Schablone zu pressen.' },
-        { q: 'Was brauchen Sie für ein Angebot?', a: 'Name und Telefon oder E-Mail. Wenn Sie gleich angeben, ob Sie allein oder im Team arbeiten, lässt sich das Angebot leichter vorbereiten.' },
+        { q: 'Was brauchen Sie für ein Angebot?', a: 'Name, Telefon und E-Mail. Wenn Sie gleich angeben, ob Sie allein oder im Team arbeiten, lässt sich das Angebot leichter vorbereiten.' },
         { q: 'Verpflichtet mich die Anfrage zu etwas?', a: 'Nein. Die Anfrage bedeutet nur, dass wir ein Angebot erstellen und Ihre Fragen beantworten.' },
         { q: 'Mit wem schließe ich die Vereinbarung?', a: 'Mit dem Anbieter von Hirnix: Yevhen Hirnyi, Einzelunternehmer in Tschechien (OSVČ, IČO 30312345, eingetragen im tschechischen Gewerberegister). Die Konditionen halten wir in einem schriftlichen Vertrag fest. Die vollständigen Angaben finden Sie in der Fußzeile jeder Seite.' },
         { q: 'Arbeiten Sie auch mit größeren Betrieben?', a: 'Beschreiben Sie Ihr Format in der Anfrage — wir prüfen es gesondert.' },
@@ -617,6 +617,6 @@ export const de: SiteCopy = {
       ],
     },
     login: { h2: 'Sie nutzen Hirnix bereits?', body: 'Melden Sie sich in Ihrem Konto an, um mit Terminen, Kunden und Einstellungen zu arbeiten.', cta: 'Zum Kundenkonto' },
-    form: { eyebrow: 'Kontakt', h2: 'Anfrage senden', lead: 'Name und Telefon oder E-Mail genügen. Wenn Sie möchten, schreiben Sie ein paar Worte zu Ihrem Studio.', submit: 'Anfrage senden' },
+    form: { eyebrow: 'Kontakt', h2: 'Anfrage senden', lead: 'Name, Telefon und E-Mail genügen. Wenn Sie möchten, schreiben Sie ein paar Worte zu Ihrem Studio.', submit: 'Anfrage senden' },
   },
 };

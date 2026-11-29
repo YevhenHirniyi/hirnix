@@ -6,7 +6,7 @@ import { ArrowUpRight, Check, ChevronDown, Loader2, RotateCcw } from 'lucide-rea
 import contacts, { MESSENGERS } from '@/config/contacts';
 import type { SiteCopy } from '@/config/site/copy';
 
-type Field = 'name' | 'phone' | 'email' | 'contact';
+type Field = 'name' | 'phone' | 'email';
 
 interface Props {
   t: SiteCopy['common']['form'];
@@ -81,19 +81,18 @@ export function ContactForm({ t, optionalLabel, locale, demoHref, privacyHref, p
     phoneErr: `${uid}-phone-err`,
     email: `${uid}-email`,
     emailErr: `${uid}-email-err`,
-    contactHint: `${uid}-contact-hint`,
-    contactErr: `${uid}-contact-err`,
     format: `${uid}-format`,
     details: `${uid}-details`,
   };
 
-  // Both fields are offered; one valid contact is enough to submit.
+  // Name, phone and email are all required.
   const validate = (): Partial<Record<Field, string>> => {
     const next: Partial<Record<Field, string>> = {};
     if (!name.trim()) next.name = t.nameRequired;
-    if (phone && !isValidPhoneNumber(phone)) next.phone = t.phoneInvalid;
-    if (email.trim() && !isEmail(email)) next.email = t.emailInvalid;
-    if (!phone && !email.trim()) next.contact = t.contactRequired;
+    if (!phone) next.phone = t.phoneRequired;
+    else if (!isValidPhoneNumber(phone)) next.phone = t.phoneInvalid;
+    if (!email.trim()) next.email = t.emailRequired;
+    else if (!isEmail(email)) next.email = t.emailInvalid;
     return next;
   };
 
@@ -107,7 +106,7 @@ export function ContactForm({ t, optionalLabel, locale, demoHref, privacyHref, p
     const found = validate();
     setErrors(found);
     if (found.name) { nameRef.current?.focus(); return; }
-    if (found.phone || found.contact) { document.getElementById(ids.phone)?.focus(); return; }
+    if (found.phone) { document.getElementById(ids.phone)?.focus(); return; }
     if (found.email) { emailRef.current?.focus(); return; }
 
     if (!requestId.current) requestId.current = newRequestId();
@@ -187,9 +186,10 @@ export function ContactForm({ t, optionalLabel, locale, demoHref, privacyHref, p
             international
             autoComplete="tel"
             value={phone}
-            onChange={(v) => { setPhone(v); clearError('phone', 'contact'); }}
-            aria-invalid={!!(errors.phone || errors.contact)}
-            aria-describedby={[errors.phone && ids.phoneErr, errors.contact ? ids.contactErr : ids.contactHint].filter(Boolean).join(' ') || undefined}
+            onChange={(v) => { setPhone(v); clearError('phone'); }}
+            aria-invalid={!!errors.phone}
+            aria-describedby={errors.phone ? ids.phoneErr : undefined}
+            aria-required
           />
           {errors.phone && <p className="cf-error" id={ids.phoneErr}>{errors.phone}</p>}
         </div>
@@ -206,16 +206,14 @@ export function ContactForm({ t, optionalLabel, locale, demoHref, privacyHref, p
             spellCheck={false}
             placeholder={t.emailPlaceholder}
             value={email}
-            onChange={(e) => { setEmail(e.target.value); clearError('email', 'contact'); }}
-            aria-invalid={!!(errors.email || errors.contact)}
-            aria-describedby={[errors.email && ids.emailErr, errors.contact ? ids.contactErr : ids.contactHint].filter(Boolean).join(' ')}
+            onChange={(e) => { setEmail(e.target.value); clearError('email'); }}
+            aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? ids.emailErr : undefined}
+            aria-required
           />
           {errors.email && <p className="cf-error" id={ids.emailErr}>{errors.email}</p>}
         </div>
       </div>
-      {errors.contact
-        ? <p className="cf-error cf-pair-note" id={ids.contactErr}>{errors.contact}</p>
-        : <p className="cf-hint cf-pair-note" id={ids.contactHint}>{t.contactHint}</p>}
 
       <div className="cf-field">
         <label htmlFor={ids.format}>{t.formatLabel} <span className="cf-optional">— {optionalLabel}</span></label>

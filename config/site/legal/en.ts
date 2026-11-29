@@ -32,7 +32,7 @@ export const enLegal: LegalCopy = {
         blocks: [
           { h4: 'Requests sent through the website form' },
           { ul: [
-            'name, phone and/or email (one contact is enough);',
+            'name, phone and email;',
             'optionally: how you work, business name, link to your website or Instagram, a comment;',
             'request details: the page and button it was sent from, the site language and campaign tags (UTM) if you arrived via an ad link.',
           ] },
@@ -104,7 +104,7 @@ export const enLegal: LegalCopy = {
       },
       {
         h: '7. Do you have to provide data?',
-        blocks: ['No. But without a name and at least one contact we cannot reply to your request. The extra form fields are optional.'],
+        blocks: ['No. But without your name, phone and email we cannot reply to your request. The extra form fields are optional.'],
       },
       {
         h: '8. Changes to this policy',

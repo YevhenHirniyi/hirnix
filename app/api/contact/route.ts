@@ -33,7 +33,7 @@ interface Lead {
 /**
  * Accepts the multi-page site's form ({ name, phone, email, …, context }) and
  * the legacy landing-page form ({ name, email, phone, source }) that /en still
- * posts. At least one valid contact — phone or email — is required.
+ * posts. Name, a valid phone and a valid email are all required.
  */
 function parseLead(body: Record<string, unknown>): Lead | { error: string } {
   const name = str(body.name, 120);
@@ -41,8 +41,8 @@ function parseLead(body: Record<string, unknown>): Lead | { error: string } {
 
   const email = str(body.email, 200);
   const phone = str(body.phone, 40);
-  if (!email && !phone) return { error: 'Missing contact' };
-  if ((email && !isEmail(email)) || (phone && !isPhone(phone))) return { error: 'Invalid contact' };
+  if (!email || !phone) return { error: 'Missing contact' };
+  if (!isEmail(email) || !isPhone(phone)) return { error: 'Invalid contact' };
 
   const rawContext = (body.context && typeof body.context === 'object' ? body.context : {}) as Record<string, unknown>;
   const context: Record<string, string> = {};

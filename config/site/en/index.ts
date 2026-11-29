@@ -84,9 +84,9 @@ export const en: SiteCopy = {
       emailLabel: 'Email',
       emailPlaceholder: 'hello@example.com',
       emailInvalid: 'Please check the email address — it looks like there’s a typo.',
-      contactHint: 'One contact is enough — phone or email.',
       nameRequired: 'Please tell us your name.',
-      contactRequired: 'Please add a phone number or email so we can reply.',
+      phoneRequired: 'Please add your phone number.',
+      emailRequired: 'Please add your email.',
       formatLabel: 'How you work',
       formatOptions: [
         { value: 'solo', label: 'On my own' },
@@ -577,19 +577,19 @@ export const en: SiteCopy = {
       eyebrow: 'Next step',
       h2: 'How to get an offer',
       steps: [
-        { title: 'You send a request', body: 'Your name and a phone or email. Add how you work if you’d like us to prepare in advance.' },
+        { title: 'You send a request', body: 'Your name, phone and email. Add how you work if you’d like us to prepare in advance.' },
         { title: 'We clarify the details', body: 'We get in touch and ask a few questions about your work.' },
         { title: 'We send the offer', body: 'We explain what onboarding includes and agree the terms. The decision is yours.' },
       ],
     },
-    form: { eyebrow: 'Request', h2: 'Get an offer', lead: 'Your name and a phone number or email are enough.', submit: 'Get an offer' },
+    form: { eyebrow: 'Request', h2: 'Get an offer', lead: 'Your name, phone and email are enough.', submit: 'Get an offer' },
     faq: {
       eyebrow: 'Questions',
       h2: 'Questions about the terms',
       items: [
         { q: 'Is there a free period?', a: 'Yes, the first 2 weeks are free. During that time you can work in Hirnix with your own bookings and clients.' },
         { q: 'Why isn’t there one package for everyone?', a: 'Beauty pros and studios work differently: different team sizes, services and set-up needs. So we prepare an offer for a specific business instead of forcing it into a template.' },
-        { q: 'What do you need to prepare an offer?', a: 'Your name and a phone or email. If you also tell us how you work — alone or with a team — it’s easier to prepare the offer.' },
+        { q: 'What do you need to prepare an offer?', a: 'Your name, phone and email. If you also tell us how you work — alone or with a team — it’s easier to prepare the offer.' },
         { q: 'Does a request commit me to anything?', a: 'No. A request only means we’ll prepare an offer and answer your questions.' },
         { q: 'Who will I have an agreement with?', a: 'With the provider of Hirnix: Yevhen Hirnyi, a sole trader registered in the Czech Republic (OSVČ, IČO 30312345, Czech Trade Register). Onboarding terms are set out in a written agreement. Full details are at the bottom of every page.' },
         { q: 'Do you work with businesses with more than a few specialists?', a: 'Describe your format in the request — we’ll assess it separately.' },
@@ -614,6 +614,6 @@ export const en: SiteCopy = {
       ],
     },
     login: { h2: 'Already using Hirnix?', body: 'Log in to your account to work with bookings, clients and settings.', cta: 'Log in to your account' },
-    form: { eyebrow: 'Get in touch', h2: 'Send a request', lead: 'Your name and a phone or email are enough. Add a few words about your business if you like.', submit: 'Send request' },
+    form: { eyebrow: 'Get in touch', h2: 'Send a request', lead: 'Your name, phone and email are enough. Add a few words about your business if you like.', submit: 'Send request' },
   },
 };

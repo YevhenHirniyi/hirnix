@@ -32,7 +32,7 @@ export const csLegal: LegalCopy = {
         blocks: [
           { h4: 'Poptávka přes formulář na webu' },
           { ul: [
-            'jméno, telefon a/nebo e-mail (stačí jeden kontakt);',
+            'jméno, telefon a e-mail;',
             'nepovinně: způsob práce, název podniku, odkaz na web nebo Instagram, komentář;',
             'údaje o poptávce: stránka a tlačítko, ze kterých byla odeslána, jazyk webu a značky kampaně (UTM), pokud jste přišli přes reklamní odkaz.',
           ] },
@@ -104,7 +104,7 @@ export const csLegal: LegalCopy = {
       },
       {
         h: '7. Musíte údaje poskytnout?',
-        blocks: ['Ne. Bez jména a alespoň jednoho kontaktu však na poptávku nemůžeme odpovědět. Další pole formuláře jsou nepovinná.'],
+        blocks: ['Ne. Bez jména, telefonu a e-mailu však na poptávku nemůžeme odpovědět. Další pole formuláře jsou nepovinná.'],
       },
       {
         h: '8. Změny zásad',

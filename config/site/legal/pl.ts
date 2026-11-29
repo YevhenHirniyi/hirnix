@@ -32,7 +32,7 @@ export const plLegal: LegalCopy = {
         blocks: [
           { h4: 'Zgłoszenie przez formularz na stronie' },
           { ul: [
-            'imię, telefon i/lub e-mail (wystarczy jeden kontakt);',
+            'imię, telefon i e-mail;',
             'opcjonalnie: sposób pracy, nazwa firmy, link do strony lub Instagrama, komentarz;',
             'dane zgłoszenia: strona i przycisk, z których je wysłano, język strony oraz oznaczenia kampanii (UTM), jeśli trafiłeś do nas z linku reklamowego.',
           ] },
@@ -104,7 +104,7 @@ export const plLegal: LegalCopy = {
       },
       {
         h: '7. Czy podanie danych jest obowiązkowe',
-        blocks: ['Nie. Ale bez imienia i co najmniej jednego kontaktu nie będziemy mogli odpowiedzieć na zgłoszenie. Dodatkowe pola formularza są opcjonalne.'],
+        blocks: ['Nie. Ale bez imienia, telefonu i e-maila nie będziemy mogli odpowiedzieć na zgłoszenie. Dodatkowe pola formularza są opcjonalne.'],
       },
       {
         h: '8. Zmiany polityki',
