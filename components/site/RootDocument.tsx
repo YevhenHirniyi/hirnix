@@ -70,6 +70,8 @@ export function RootDocument({ lang, children }: { lang: string; children: React
         {children}
         <Analytics />
         <SpeedInsights />
+        {/* Prices fade in after the country is known; show them without JS. */}
+        <noscript><style>{'.pr-amount,.pr-sub,.pr-mini-price{opacity:1}'}</style></noscript>
         <ConsentTrackers />
         <ConsentBanner t={getLegal(locale).consent} policyHref={localePath(locale, ROUTES.cookies.path)} />
       </body>

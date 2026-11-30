@@ -9,6 +9,7 @@ import { SiteFooter } from '@/components/site/SiteFooter';
 import { ContactSection } from '@/components/site/ContactSection';
 import { PageJsonLd } from '@/components/site/PageJsonLd';
 import { Breadcrumbs, FaqList, SectionHead, href } from '@/components/site/blocks';
+import { PricingTable } from '@/components/site/pricing/Pricing';
 
 export function conditionsMetadata(locale: Locale): Metadata {
   const t = getCopy(locale).conditions;
@@ -48,7 +49,7 @@ export function ConditionsPage({ locale }: { locale: Locale }) {
               <div>
                 <p className="sx-hero-lead">{t.hero.lead}</p>
                 <div className="sx-actions">
-                  <a href="#contact" className="btn btn-primary btn-lg" data-cta="conditions-hero">
+                  <a href="#pricing" className="btn btn-primary btn-lg" data-cta="conditions-hero">
                     {t.hero.primary}<ArrowUpRight size={18} strokeWidth={2.2} aria-hidden />
                   </a>
                 </div>
@@ -65,7 +66,14 @@ export function ConditionsPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="sx sx-soft" aria-labelledby="product-title">
+        <section className="sx sx-soft" id="pricing" aria-labelledby="pricing-title">
+          <div className="container">
+            <SectionHead id="pricing-title" eyebrow={t.pricing.eyebrow} title={t.pricing.h2} lead={t.pricing.lead} />
+            <PricingTable locale={locale} t={t.pricing} />
+          </div>
+        </section>
+
+        <section className="sx" aria-labelledby="product-title">
           <div className="container">
             <SectionHead id="product-title" eyebrow={t.product.eyebrow} title={t.product.h2} lead={t.product.lead} />
             <div className="sx-modules">
@@ -81,28 +89,18 @@ export function ConditionsPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="sx" aria-labelledby="launch-title">
+        <section className="sx sx-soft" aria-labelledby="launch-title">
           <div className="container sx-two">
-            <div>
-              <SectionHead id="launch-title" eyebrow={t.launch.eyebrow} title={t.launch.h2} />
-              <ul className="sx-list">
-                {t.launch.items.map((it) => (
-                  <li key={it.title}><h3>{it.title}</h3><p>{it.body}</p></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <SectionHead id="offer-title" eyebrow={t.offer.eyebrow} title={t.offer.h2} lead={t.offer.lead} />
-              <ul className="sx-list">
-                {t.offer.items.map((it) => (
-                  <li key={it.title}><h3>{it.title}</h3><p>{it.body}</p></li>
-                ))}
-              </ul>
-            </div>
+            <SectionHead id="launch-title" eyebrow={t.launch.eyebrow} title={t.launch.h2} />
+            <ul className="sx-list">
+              {t.launch.items.map((it) => (
+                <li key={it.title}><h3>{it.title}</h3><p>{it.body}</p></li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        <section className="sx sx-soft" aria-labelledby="process-title">
+        <section className="sx" aria-labelledby="process-title">
           <div className="container">
             <SectionHead id="process-title" eyebrow={t.process.eyebrow} title={t.process.h2} />
             <ol className="sx-steps">

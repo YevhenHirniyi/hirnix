@@ -10,6 +10,7 @@ import { ContactSection } from '@/components/site/ContactSection';
 import { PageJsonLd } from '@/components/site/PageJsonLd';
 import { HERO_VIDEOS, type AssetId } from '@/config/site/assets';
 import { FaqList, ScreenFrame, SectionHead, VideoFrame, createAssetPicker, href } from '@/components/site/blocks';
+import { PlanPrices } from '@/components/site/pricing/Pricing';
 
 export function homeMetadata(locale: Locale): Metadata {
   const t = getCopy(locale).home;
@@ -181,10 +182,8 @@ export function HomePage({ locale }: { locale: Locale }) {
                 <p>{t.terms.body}</p>
               </div>
               <div>
-                <p className="sx-terms-label">{t.terms.needLabel}</p>
-                <ul className="sx-checks">
-                  {t.terms.needs.map((n) => <li key={n}><Check size={15} strokeWidth={2.6} aria-hidden />{n}</li>)}
-                </ul>
+                <p className="sx-terms-label">{t.terms.plansLabel}</p>
+                <PlanPrices locale={locale} names={t.terms.planNames} perMonth={t.terms.perMonth} />
                 <a href={link(ROUTES.conditions.path)} className="btn btn-dark btn-md" data-cta="home-conditions">
                   {t.terms.cta}<ArrowRight size={16} aria-hidden />
                 </a>

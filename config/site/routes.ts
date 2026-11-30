@@ -25,7 +25,7 @@ export interface SiteRoute {
 
 /** Labels and menu hints live in each locale's copy (common.routes). */
 export const ROUTES = {
-  home: { id: 'P01', path: '/', live: true, updated: '2026-11-29' },
+  home: { id: 'P01', path: '/', live: true, updated: '2026-11-30' },
   scheduling: { id: 'P02', path: '/features/scheduling', live: true, updated: '2026-10-22' },
   clients: { id: 'P03', path: '/features/clients', live: true, updated: '2026-10-22' },
   team: { id: 'P04', path: '/features/team-and-services', live: true, updated: '2026-10-22' },
@@ -34,10 +34,10 @@ export const ROUTES = {
   independent: { id: 'P07', path: '/solutions/independent-professionals', live: true, updated: '2026-10-22' },
   studios: { id: 'P08', path: '/solutions/beauty-studios', live: true, updated: '2026-10-22' },
   demo: { id: 'P09', path: '/demo', live: true, updated: '2026-11-15' },
-  conditions: { id: 'P10', path: '/conditions', live: true, updated: '2026-11-29' },
-  contact: { id: 'P11', path: '/contact', live: true, updated: '2026-10-18' },
-  privacy: { id: 'L01', path: '/privacy', live: true, updated: '2026-11-29' },
-  cookies: { id: 'L02', path: '/cookies', live: true, updated: '2026-11-29' },
+  conditions: { id: 'P10', path: '/conditions', live: true, updated: '2026-11-30' },
+  contact: { id: 'P11', path: '/contact', live: true, updated: '2026-11-30' },
+  privacy: { id: 'L01', path: '/privacy', live: true, updated: '2026-11-30' },
+  cookies: { id: 'L02', path: '/cookies', live: true, updated: '2026-11-30' },
 } satisfies Record<string, SiteRoute>;
 
 /** Pages that exist in every locale. */

@@ -19,7 +19,7 @@ export const common = {
     independent: { label: 'Для приватних майстрів', hint: 'Працюєте самостійно, без адміністратора' },
     studios: { label: 'Для б’юті-студій', hint: 'Організація роботи кількох майстрів' },
     demo: { label: 'Демо' },
-    conditions: { label: 'Умови' },
+    conditions: { label: 'Ціни' },
     contact: { label: 'Контакти' },
     privacy: { label: 'Політика конфіденційності' },
     cookies: { label: 'Cookies' },

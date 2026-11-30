@@ -733,3 +733,61 @@ a.sh-lang-item:active { background: var(--brand-soft); }
   font: inherit; color: var(--text-secondary); background: none; border: 0; padding: 0; cursor: pointer;
 }
 .cc-settings:hover { color: var(--text-primary); }
+
+/* ============ Pricing (pr-) ============ */
+/* Prices are rendered in the page-language currency on the server and fade in
+   once the visitor's country is known, so they never visibly switch currency. */
+.pr-amount, .pr-sub, .pr-mini-price { opacity: 0; transition: opacity 200ms var(--ease-out); }
+.pr.is-ready .pr-amount, .pr.is-ready .pr-sub, .pr-mini.is-ready .pr-mini-price { opacity: 1; }
+
+.pr-periods {
+  display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 28px;
+  border: 1px solid var(--border-light); border-radius: 999px; background: var(--surface);
+}
+.pr-period {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 600 14px/1 var(--font-sans); color: var(--text-secondary);
+  padding: 10px 16px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; white-space: nowrap;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.pr-period:hover { color: var(--text-primary); background: rgba(31, 36, 32, 0.05); }
+.pr-period:active { transform: scale(0.97); }
+.pr-period.is-active { background: var(--text-primary); color: var(--background); }
+.pr-period-badge {
+  font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 999px;
+  background: var(--brand-soft); color: var(--brand-dark);
+}
+.pr-period.is-active .pr-period-badge { background: var(--brand-primary); color: #fff; }
+
+.pr-plans { display: grid; gap: var(--sx-gap); }
+@media (min-width: 820px) { .pr-plans { grid-template-columns: 1fr 1fr; } }
+.pr-card {
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border-light); border-radius: 26px;
+  padding: clamp(24px, 3vw, 36px); box-shadow: var(--shadow-card);
+}
+.pr-card--studio { border-color: var(--brand-primary); box-shadow: var(--shadow-float); }
+.pr-name { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
+.pr-for { margin: 6px 0 24px; font-size: 15px; color: var(--text-secondary); }
+.pr-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.pr-amount { font-size: clamp(36px, 5vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--text-primary); }
+.pr-unit { font-size: 15px; font-weight: 600; color: var(--text-secondary); }
+.pr-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-height: 26px; margin: 10px 0 24px; font-size: 14px; color: var(--text-muted); }
+.pr-save { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--brand-extra-soft); color: var(--brand-dark); }
+.pr-cta { align-self: stretch; justify-content: center; }
+.pr-features { list-style: none; margin: 24px 0 0; padding: 20px 0 0; border-top: 1px solid var(--border-light); display: grid; gap: 10px; }
+.pr-features li { display: flex; gap: 10px; font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
+.pr-features svg { flex-shrink: 0; margin-top: 3px; color: var(--brand-primary); }
+.pr-notes { list-style: none; margin: 24px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--text-muted); }
+.pr-notes li::before { content: '·'; margin-right: 8px; color: var(--brand-primary); font-weight: 800; }
+
+.pr-mini { list-style: none; margin: 0 0 24px; padding: 0; border-top: 1px solid var(--border-light); }
+.pr-mini li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border-light); }
+.pr-mini-name { font-size: 16px; font-weight: 650; color: var(--text-primary); }
+.pr-mini-price { font-size: 14px; color: var(--text-secondary); white-space: nowrap; }
+.pr-mini-price strong { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-primary); }
+@media (max-width: 480px) {
+  .pr-periods { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 18px; }
+  .pr-period { flex-direction: column; justify-content: center; gap: 5px; padding: 9px 4px; font-size: 13px; border-radius: 14px; }
+  .pr-period-badge { padding: 2px 6px; }
+}

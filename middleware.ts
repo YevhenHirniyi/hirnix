@@ -1,7 +1,24 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { COUNTRY_COOKIE } from '@/config/site/pricing'
+
+/**
+ * Public pages: remember the visitor's country (Vercel IP geolocation) in a
+ * readable cookie, so the static pricing blocks can show CZK / PLN / EUR.
+ * See config/site/pricing.ts.
+ */
+function withCountry(request: NextRequest) {
+  const response = NextResponse.next()
+  const country = request.headers.get('x-vercel-ip-country')?.toUpperCase()
+  if (country && /^[A-Z]{2}$/.test(country) && request.cookies.get(COUNTRY_COOKIE)?.value !== country) {
+    response.cookies.set(COUNTRY_COOKIE, country, { path: '/', maxAge: 60 * 60 * 24, sameSite: 'lax' })
+  }
+  return response
+}
 
 export async function middleware(request: NextRequest) {
+  if (!request.nextUrl.pathname.startsWith('/admin')) return withCountry(request)
+
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -42,5 +59,6 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  // Admin auth, plus every page (not API routes, Next internals or files).
+  matcher: ['/admin/:path*', '/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)'],
 }

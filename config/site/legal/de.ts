@@ -43,6 +43,7 @@ export const deLegal: LegalCopy = {
             'anonymisierte Statistiken zu Seitenaufrufen und Ladezeiten (Vercel Web Analytics, Speed Insights);',
             'nur mit Ihrer Einwilligung: Klicks, Scrollen und Bewegungen auf der Seite (Plerdy) sowie Seitenaufrufe zur Messung von Meta-Werbung auf Facebook und Instagram (Meta Pixel);',
             'technische Daten, die Ihr Browser automatisch sendet: IP-Adresse, Geräte- und Browsertyp, verweisende Seite.',
+            'Ihr Land, ermittelt anhand der IP-Adresse — um Preise in der Währung Ihres Landes anzuzeigen (wir speichern nur den Ländercode im Cookie hx-cc).',
           ] },
           'Details zu Cookies finden Sie auf der Seite [Cookies](/cookies).',
         ],
@@ -54,6 +55,7 @@ export const deLegal: LegalCopy = {
             '**Beantwortung Ihrer Anfrage, Vorstellung der Plattform und Erstellung eines Angebots** — vorvertragliche Maßnahmen auf Ihre Anfrage (Art. 6 Abs. 1 lit. b DSGVO).',
             '**Erfüllung des Vertrags und Unterstützung nach der Einrichtung** — Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).',
             '**Buchhaltung und Aufbewahrung**, wenn ein Vertrag besteht — rechtliche Verpflichtung (Art. 6 Abs. 1 lit. c DSGVO).',
+            '**Anzeige der Preise in der Währung Ihres Landes** (Land anhand der IP-Adresse) — unser berechtigtes Interesse an korrekten Preisangaben (Art. 6 Abs. 1 lit. f DSGVO).',
             '**Anonymisierte Besucher- und Ladezeitstatistiken** — unser berechtigtes Interesse an der Verbesserung der Website (Art. 6 Abs. 1 lit. f DSGVO). Vercel Web Analytics verwendet keine Cookies.',
             '**Verhaltensanalyse auf den Seiten (Plerdy) und Werbemessung (Meta Pixel)** — Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Diese Werkzeuge werden erst aktiviert, wenn Sie im Banner auf „Akzeptieren“ klicken. Sie können Ihre Einwilligung jederzeit widerrufen.',
           ] },
@@ -158,6 +160,7 @@ export const deLegal: LegalCopy = {
       rows: [
         ['Notwendig', 'hx-consent (localStorage)', 'Hirnix', 'bis Sie Ihre Auswahl ändern oder Browserdaten löschen', 'Speichert, ob Sie Analyse- und Werbe-Cookies zugestimmt haben.'],
         ['Notwendig', 'hx-lang-hint (localStorage)', 'Hirnix', 'bis Sie Browserdaten löschen', 'Speichert, dass Sie den Hinweis auf eine andere Sprachversion geschlossen oder selbst eine Sprache gewählt haben.'],
+        ['Notwendig', 'hx-cc', 'Hirnix', '1 Tag', 'Anhand der IP-Adresse ermittelter Ländercode, um Preise in Ihrer Währung anzuzeigen.'],
         ['Statistik', '— (ohne Cookies)', 'Vercel Web Analytics', 'wird nicht im Browser gespeichert', 'Zählt Seitenaufrufe anonym. Erkennt Besucher nur innerhalb eines Tages anhand eines Hash-Werts, ohne Cookies.'],
         ['Statistik', '— (ohne Cookies)', 'Vercel Speed Insights', 'wird nicht im Browser gespeichert', 'Misst die Ladegeschwindigkeit der Seiten.'],
         ['Verhaltensanalyse', 'Plerdy-Cookies und localStorage', 'Plerdy', 'nach den Regeln von Plerdy, bis zu 1 Jahr', 'Erfasst Klicks, Scrollen und Bewegungen auf der Seite, damit wir sehen, was unklar ist. Nur mit Einwilligung.'],

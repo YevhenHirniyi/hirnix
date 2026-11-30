@@ -43,6 +43,7 @@ export const plLegal: LegalCopy = {
             'anonimowe statystyki wyświetleń i szybkości stron (Vercel Web Analytics, Speed Insights);',
             'tylko za Twoją zgodą: kliknięcia, przewijanie i ruch na stronie (Plerdy) oraz wyświetlenia stron do pomiaru reklam Meta na Facebooku i Instagramie (Meta Pixel);',
             'dane techniczne, które przeglądarka wysyła automatycznie: adres IP, typ urządzenia i przeglądarki, strona odsyłająca.',
+            'kraj ustalony na podstawie adresu IP — aby pokazać ceny w walucie Twojego kraju (zapisujemy tylko kod kraju w cookie hx-cc).',
           ] },
           'Szczegóły dotyczące cookies znajdziesz na stronie [Cookies](/cookies).',
         ],
@@ -54,6 +55,7 @@ export const plLegal: LegalCopy = {
             '**Odpowiedź na zgłoszenie, pokazanie platformy i przygotowanie oferty** — działania przed zawarciem umowy na Twoje żądanie (art. 6 ust. 1 lit. b RODO).',
             '**Wykonanie umowy i wsparcie po wdrożeniu** — wykonanie umowy (art. 6 ust. 1 lit. b RODO).',
             '**Księgowość i ewidencja**, jeśli zawrzemy umowę — obowiązek prawny (art. 6 ust. 1 lit. c RODO).',
+            '**Pokazywanie cen w walucie Twojego kraju** (kraj na podstawie adresu IP) — nasz prawnie uzasadniony interes w pokazywaniu właściwych cen (art. 6 ust. 1 lit. f RODO).',
             '**Anonimowe statystyki odwiedzin i szybkości strony** — nasz prawnie uzasadniony interes w ulepszaniu strony (art. 6 ust. 1 lit. f RODO). Vercel Web Analytics nie używa cookies.',
             '**Analiza zachowań na stronie (Plerdy) i pomiar reklam (Meta Pixel)** — Twoja zgoda (art. 6 ust. 1 lit. a RODO). Te narzędzia włączają się dopiero po kliknięciu „Akceptuję” w banerze. Zgodę możesz wycofać w każdej chwili.',
           ] },
@@ -158,6 +160,7 @@ export const plLegal: LegalCopy = {
       rows: [
         ['Niezbędne', 'hx-consent (localStorage)', 'Hirnix', 'do zmiany wyboru lub wyczyszczenia danych przeglądarki', 'Zapamiętuje, czy zgodziłeś się na cookies analityczne i reklamowe.'],
         ['Niezbędne', 'hx-lang-hint (localStorage)', 'Hirnix', 'do wyczyszczenia danych przeglądarki', 'Zapamiętuje, że zamknąłeś podpowiedź o innej wersji językowej lub sam wybrałeś język.'],
+        ['Niezbędne', 'hx-cc', 'Hirnix', '1 dzień', 'Kod kraju ustalony na podstawie adresu IP, aby pokazać ceny w Twojej walucie.'],
         ['Statystyki', '— (bez cookies)', 'Vercel Web Analytics', 'nie jest zapisywane w przeglądarce', 'Anonimowo liczy wyświetlenia stron. Rozpoznaje odwiedzającego tylko w obrębie jednego dnia na podstawie skrótu (hash), bez cookies.'],
         ['Statystyki', '— (bez cookies)', 'Vercel Speed Insights', 'nie jest zapisywane w przeglądarce', 'Mierzy szybkość ładowania stron.'],
         ['Analiza zachowań', 'cookies i localStorage Plerdy', 'Plerdy', 'według zasad Plerdy, do 1 roku', 'Rejestruje kliknięcia, przewijanie i ruch na stronie, abyśmy widzieli, co jest niejasne. Tylko za zgodą.'],
