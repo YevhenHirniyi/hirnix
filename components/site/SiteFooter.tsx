@@ -70,6 +70,8 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <div className="legal">
             <a href={localePath(locale, ROUTES.privacy.path)}>{c.routes.privacy.label}</a>
             <a href={localePath(locale, ROUTES.cookies.path)}>{c.routes.cookies.label}</a>
+            <a href={localePath(locale, ROUTES.gdpr.path)}>{c.routes.gdpr.label}</a>
+            <a href={localePath(locale, ROUTES.terms.path)}>{c.routes.terms.label}</a>
             <ConsentSettingsLink label={getLegal(locale).consent.settings} />
             {locale === 'de' && <Link href="/de/impressum">Impressum</Link>}
           </div>

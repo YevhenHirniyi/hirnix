@@ -23,6 +23,8 @@ export const common = {
     contact: { label: 'Контакти' },
     privacy: { label: 'Політика конфіденційності' },
     cookies: { label: 'Cookies' },
+    gdpr: { label: 'GDPR' },
+    terms: { label: 'Умови використання' },
   },
 
   /** Small interface strings used by shared components. */

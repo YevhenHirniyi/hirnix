@@ -73,6 +73,7 @@ export const enLegal: LegalCopy = {
             '**Telegram** — the new-request notification we receive;',
             '**Plerdy** — click and scroll analysis (with your consent);',
             '**Meta Platforms Ireland Ltd.** — Meta Pixel for ad measurement (with your consent);',
+            '**Stripe Payments Europe, Ltd.** (Ireland) — card payments for CRM subscriptions; we never see or store card details;',
             'the messengers and email service you chose to contact us through.',
           ] },
           'Some of these companies process data outside the European Economic Area, including in the USA. Such transfers rely on the European Commission’s adequacy decision (EU-US Data Privacy Framework) or on standard contractual clauses approved by the Commission. We may also disclose data to public authorities where the law requires it.',

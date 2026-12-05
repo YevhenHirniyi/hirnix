@@ -9,7 +9,8 @@ import { ROUTES } from '@/config/site/routes';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 
-type Kind = 'privacy' | 'cookies';
+export type LegalKind = 'privacy' | 'cookies' | 'gdpr' | 'terms';
+type Kind = LegalKind;
 
 export function legalMetadata(locale: Locale, kind: Kind): Metadata {
   const doc = getLegal(locale)[kind];
@@ -59,7 +60,7 @@ function Table({ table }: { table: CookieTable }) {
   );
 }
 
-/** Privacy policy or cookies page in any locale; text in config/site/legal/<locale>.ts. */
+/** Privacy, cookies, GDPR or terms page in any locale; text in config/site/legal/. */
 export function LegalPage({ locale, kind }: { locale: Locale; kind: Kind }) {
   const legal = getLegal(locale);
   const doc = legal[kind];

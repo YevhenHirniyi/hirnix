@@ -73,6 +73,7 @@ export const plLegal: LegalCopy = {
             '**Telegram** — powiadomienie o nowym zgłoszeniu, które otrzymujemy my;',
             '**Plerdy** — analiza kliknięć i przewijania (za Twoją zgodą);',
             '**Meta Platforms Ireland Ltd.** — Meta Pixel do pomiaru reklam (za Twoją zgodą);',
+            '**Stripe Payments Europe, Ltd.** (Irlandia) — płatności kartą za subskrypcję CRM; danych karty nie widzimy ani nie przechowujemy;',
             'komunikatory i usługa e-mail, przez które sam zdecydowałeś się z nami skontaktować.',
           ] },
           'Część tych firm przetwarza dane poza Europejskim Obszarem Gospodarczym, m.in. w USA. Przekazanie odbywa się na podstawie decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony (EU-US Data Privacy Framework) lub standardowych klauzul umownych zatwierdzonych przez Komisję. Dane możemy też przekazać organom publicznym, jeśli wymaga tego prawo.',

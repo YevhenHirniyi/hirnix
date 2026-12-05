@@ -73,6 +73,7 @@ export const deLegal: LegalCopy = {
             '**Telegram** — Benachrichtigung über eine neue Anfrage, die wir erhalten;',
             '**Plerdy** — Analyse von Klicks und Scrollen (mit Ihrer Einwilligung);',
             '**Meta Platforms Ireland Ltd.** — Meta Pixel zur Werbemessung (mit Ihrer Einwilligung);',
+            '**Stripe Payments Europe, Ltd.** (Irland) — Kartenzahlungen für CRM-Abonnements; Kartendaten sehen und speichern wir nicht;',
             'Messenger und E-Mail-Dienste, über die Sie uns selbst kontaktieren.',
           ] },
           'Einige dieser Unternehmen verarbeiten Daten außerhalb des Europäischen Wirtschaftsraums, unter anderem in den USA. Die Übermittlung erfolgt auf Grundlage des Angemessenheitsbeschlusses der EU-Kommission (EU-US Data Privacy Framework) oder von der Kommission genehmigter Standardvertragsklauseln. Daten können wir auch an Behörden weitergeben, wenn das Gesetz es verlangt.',

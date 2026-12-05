@@ -2,7 +2,7 @@ import { SITE, absoluteUrl } from '@/config/seo';
 import contacts from '@/config/contacts';
 import { getCopy } from '@/config/site/copy';
 import { LOCALES, LOCALE_NAME, localePath } from '@/config/site/i18n';
-import { LOCALIZED_KEYS, ROUTES } from '@/config/site/routes';
+import { LEGAL_KEYS, LOCALIZED_KEYS, ROUTES } from '@/config/site/routes';
 import { getLegal } from '@/config/site/legal';
 
 /**
@@ -44,7 +44,7 @@ export function GET() {
     const legal = getLegal(locale);
     for (const key of LOCALIZED_KEYS) {
       if (!ROUTES[key].live) continue;
-      const { title, description } = key === 'privacy' || key === 'cookies' ? legal[key].meta : copy[key].meta;
+      const { title, description } = (LEGAL_KEYS as readonly string[]).includes(key) ? legal[key as (typeof LEGAL_KEYS)[number]].meta : copy[key as Exclude<typeof key, (typeof LEGAL_KEYS)[number]>].meta;
       lines.push(`- [${title}](${url(localePath(locale, ROUTES[key].path))}): ${description}`);
     }
     lines.push('');

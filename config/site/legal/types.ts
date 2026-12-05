@@ -40,6 +40,12 @@ export interface ConsentCopy {
   settings: string;
 }
 
+/** GDPR summary for visitors and terms of use — config/site/legal/docs/<locale>.ts. */
+export interface LegalDocs {
+  gdpr: LegalDoc;
+  terms: LegalDoc;
+}
+
 export interface LegalCopy {
   privacy: LegalDoc;
   cookies: LegalDoc & { table: CookieTable };

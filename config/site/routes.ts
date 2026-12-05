@@ -36,15 +36,20 @@ export const ROUTES = {
   demo: { id: 'P09', path: '/demo', live: true, updated: '2026-11-15' },
   conditions: { id: 'P10', path: '/conditions', live: true, updated: '2026-11-30' },
   contact: { id: 'P11', path: '/contact', live: true, updated: '2026-11-30' },
-  privacy: { id: 'L01', path: '/privacy', live: true, updated: '2026-11-30' },
+  privacy: { id: 'L01', path: '/privacy', live: true, updated: '2026-12-05' },
   cookies: { id: 'L02', path: '/cookies', live: true, updated: '2026-11-30' },
+  gdpr: { id: 'L03', path: '/gdpr', live: true, updated: '2026-12-05' },
+  terms: { id: 'L04', path: '/terms', live: true, updated: '2026-12-05' },
 } satisfies Record<string, SiteRoute>;
 
 /** Pages that exist in every locale. */
 export const LOCALIZED_KEYS = [
   'home', 'scheduling', 'clients', 'team', 'reports', 'booking',
-  'independent', 'studios', 'demo', 'conditions', 'contact', 'privacy', 'cookies',
+  'independent', 'studios', 'demo', 'conditions', 'contact', 'privacy', 'cookies', 'gdpr', 'terms',
 ] as const;
+
+/** Legal pages: text in config/site/legal/, not in the page copy. */
+export const LEGAL_KEYS = ['privacy', 'cookies', 'gdpr', 'terms'] as const;
 
 export type RouteKey = keyof typeof ROUTES;
 

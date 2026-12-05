@@ -22,6 +22,8 @@ export const cs: SiteCopy = {
       contact: { label: 'Kontakt' },
       privacy: { label: 'Ochrana osobních údajů' },
       cookies: { label: 'Cookies' },
+      gdpr: { label: 'GDPR' },
+      terms: { label: 'Obchodní podmínky' },
     },
     ui: {
       skipLink: 'Přejít na obsah',

@@ -73,6 +73,7 @@ export const csLegal: LegalCopy = {
             '**Telegram** — oznámení o nové poptávce, které dostáváme my;',
             '**Plerdy** — analýza kliknutí a posouvání (s vaším souhlasem);',
             '**Meta Platforms Ireland Ltd.** — Meta Pixel pro měření reklamy (s vaším souhlasem);',
+            '**Stripe Payments Europe, Ltd.** (Irsko) — platby kartou za předplatné CRM; údaje o kartě nevidíme ani neukládáme;',
             'komunikační aplikace a e-mailová služba, přes které jste se nás sami rozhodli kontaktovat.',
           ] },
           'Některé z těchto společností zpracovávají údaje mimo Evropský hospodářský prostor, mimo jiné v USA. Předání probíhá na základě rozhodnutí Evropské komise o odpovídající ochraně (EU-US Data Privacy Framework) nebo standardních smluvních doložek schválených Komisí. Údaje můžeme předat i orgánům veřejné moci, pokud to vyžaduje zákon.',

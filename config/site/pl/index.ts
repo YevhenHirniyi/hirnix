@@ -25,6 +25,8 @@ export const pl: SiteCopy = {
       contact: { label: 'Kontakt' },
       privacy: { label: 'Polityka prywatności' },
       cookies: { label: 'Cookies' },
+      gdpr: { label: 'RODO' },
+      terms: { label: 'Regulamin' },
     },
     ui: {
       skipLink: 'Przejdź do treści',
