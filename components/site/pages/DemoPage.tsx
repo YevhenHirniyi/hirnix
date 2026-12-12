@@ -7,6 +7,7 @@ import { ROUTES } from '@/config/site/routes';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
 import { ContactSection } from '@/components/site/ContactSection';
+import { TrialForm } from '@/components/site/TrialForm';
 import { PageJsonLd } from '@/components/site/PageJsonLd';
 import { HERO_VIDEOS } from '@/config/site/assets';
 import { Breadcrumbs, ScreenFrame, VideoFrame, createAssetPicker, href } from '@/components/site/blocks';
@@ -109,6 +110,16 @@ export function DemoPage({ locale }: { locale: Locale }) {
           title={t.cta.h2}
           lead={t.cta.lead}
           submitLabel={t.cta.submit}
+          form={
+            <TrialForm
+              t={t.trial}
+              common={copy.common.form}
+              locale={locale}
+              privacyHref={link(ROUTES.privacy.path)}
+              page={route.id}
+              submitLabel={t.cta.submit}
+            />
+          }
         />
       </main>
 
