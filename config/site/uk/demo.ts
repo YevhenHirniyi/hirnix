@@ -105,9 +105,12 @@ export const demo = {
     lastNameLabel: 'Прізвище',
     firstNameRequired: 'Вкажіть імʼя.',
     lastNameRequired: 'Вкажіть прізвище.',
+    firstNameInvalid: 'Імʼя — лише літери, мінімум 2.',
+    lastNameInvalid: 'Прізвище — лише літери, мінімум 2.',
     salonLabel: 'Назва салону',
     salonPlaceholder: 'Наприклад: Nail Studio Kyiv',
     salonRequired: 'Вкажіть назву салону.',
+    salonInvalid: 'Назва має містити щонайменше 2 літери.',
     typeLabel: 'Тип',
     typeOptions: [
       { value: 'solo', label: 'Соло-майстер', hint: 'Працюю самостійно' },
@@ -119,6 +122,7 @@ export const demo = {
     instagramLabel: 'Посилання на Instagram',
     instagramPlaceholder: 'instagram.com/your_salon',
     instagramRequired: 'Додайте посилання на Instagram.',
+    instagramInvalid: 'Вкажіть посилання на профіль, наприклад instagram.com/your_salon або @your_salon.',
 
     servicesLabel: 'Послуги, ціни й тривалість',
     servicesHint: 'Додайте кожну послугу окремим рядком.',
@@ -131,6 +135,9 @@ export const demo = {
     serviceAdd: 'Додати послугу',
     serviceRemove: 'Видалити послугу',
     servicesRequired: 'Додайте хоча б одну послугу з назвою, ціною й тривалістю.',
+    serviceNameInvalid: 'Назва послуги має містити щонайменше 2 літери.',
+    servicePriceInvalid: 'Ціна — лише число, наприклад 800.',
+    serviceDurationInvalid: 'Тривалість — від 5 до 600 хв, крок 5 хв.',
 
     scheduleLabel: 'Графік роботи',
     scheduleHint: 'Позначте робочі дні й години.',

@@ -5,6 +5,7 @@ import PhoneInput, { isValidPhoneNumber, type Country } from 'react-phone-number
 import { ArrowUpRight, Check, Loader2, Plus, RotateCcw, X } from 'lucide-react';
 import contacts, { MESSENGERS } from '@/config/contacts';
 import type { SiteCopy } from '@/config/site/copy';
+import { isPersonName, isTitle, normalizeInstagram, serviceProblem, type ServiceProblem } from '@/lib/trial-rules';
 
 type Field = 'firstName' | 'lastName' | 'salon' | 'type' | 'email' | 'phone' | 'instagram' | 'services' | 'schedule';
 
@@ -28,7 +29,6 @@ const FIELD_ORDER: Field[] = ['firstName', 'lastName', 'salon', 'type', 'email',
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
 const isTime = (v: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 const filled = (s: Service) => s.name.trim() || s.price.trim() || s.duration.trim();
-const complete = (s: Service) => s.name.trim() && s.price.trim() && /^\d{1,3}$/.test(s.duration.trim()) && Number(s.duration) > 0;
 
 function newRequestId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -51,6 +51,8 @@ export function TrialForm({ t, common, locale, privacyHref, page, submitLabel }:
     DAY_KEYS.map((_, i) => ({ on: i < 5, from: '09:00', to: '18:00' })),
   );
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  // Which cell of which service row is wrong, to highlight it.
+  const [badService, setBadService] = useState<{ id: number; cell: 'name' | 'price' | 'dur' } | null>(null);
   const [status, setStatus] = useState<'idle' | 'sending' | 'error' | 'sent'>('idle');
 
   const requestId = useRef('');
@@ -81,16 +83,28 @@ export function TrialForm({ t, common, locale, privacyHref, page, submitLabel }:
   const validate = (): Partial<Record<Field, string>> => {
     const next: Partial<Record<Field, string>> = {};
     if (!firstName.trim()) next.firstName = t.firstNameRequired;
+    else if (!isPersonName(firstName)) next.firstName = t.firstNameInvalid;
     if (!lastName.trim()) next.lastName = t.lastNameRequired;
+    else if (!isPersonName(lastName)) next.lastName = t.lastNameInvalid;
     if (!salon.trim()) next.salon = t.salonRequired;
+    else if (!isTitle(salon)) next.salon = t.salonInvalid;
     if (!type) next.type = t.typeRequired;
     if (!email.trim()) next.email = common.emailRequired;
     else if (!isEmail(email)) next.email = common.emailInvalid;
     if (!phone) next.phone = common.phoneRequired;
     else if (!isValidPhoneNumber(phone)) next.phone = common.phoneInvalid;
     if (!instagram.trim()) next.instagram = t.instagramRequired;
+    else if (!normalizeInstagram(instagram)) next.instagram = t.instagramInvalid;
     const used = services.filter(filled);
-    if (!used.length || !used.every(complete)) next.services = t.servicesRequired;
+    const bad = firstBadService();
+    setBadService(bad);
+    if (!used.length) next.services = t.servicesRequired;
+    else if (bad?.problem) {
+      next.services = {
+        incomplete: t.servicesRequired, name: t.serviceNameInvalid,
+        price: t.servicePriceInvalid, duration: t.serviceDurationInvalid,
+      }[bad.problem];
+    }
     const workDays = schedule.filter((d) => d.on);
     if (!workDays.length || !workDays.every((d) => isTime(d.from) && isTime(d.to) && d.from < d.to)) {
       next.schedule = t.scheduleRequired;
@@ -98,11 +112,25 @@ export function TrialForm({ t, common, locale, privacyHref, page, submitLabel }:
     return next;
   };
 
+  /** First service row with a problem, and which cell to highlight (an empty one first). */
+  const firstBadService = (): { id: number; problem: ServiceProblem; cell: 'name' | 'price' | 'dur' } | null => {
+    for (const sv of services.filter(filled)) {
+      const problem = serviceProblem(sv);
+      if (!problem) continue;
+      const cell = problem === 'incomplete'
+        ? (!sv.name.trim() ? 'name' : !sv.price.trim() ? 'price' : 'dur')
+        : problem === 'duration' ? 'dur' : problem;
+      return { id: sv.id, problem, cell };
+    }
+    return null;
+  };
+
   const clearError = (f: Field) => setErrors((e) => (e[f] ? { ...e, [f]: undefined } : e));
 
   const updateService = (sid: number, patch: Partial<Service>) => {
     setServices((list) => list.map((s) => (s.id === sid ? { ...s, ...patch } : s)));
     clearError('services');
+    setBadService(null);
   };
   const addService = () => {
     const sid = nextServiceId.current++;
@@ -120,7 +148,9 @@ export function TrialForm({ t, common, locale, privacyHref, page, submitLabel }:
   const focusField = (f: Field) => {
     const target: Record<Field, string> = {
       firstName: id('first'), lastName: id('last'), salon: id('salon'), type: id('type-solo'),
-      email: id('email'), phone: id('phone'), instagram: id('ig'), services: id(`svc-${services[0]?.id}-name`), schedule: id('day-0'),
+      email: id('email'), phone: id('phone'), instagram: id('ig'),
+      services: (() => { const b = firstBadService(); return b ? id(`svc-${b.id}-${b.cell}`) : id(`svc-${services[0]?.id}-name`); })(),
+      schedule: id('day-0'),
     };
     document.getElementById(target[f])?.focus();
   };
@@ -264,17 +294,17 @@ export function TrialForm({ t, common, locale, privacyHref, page, submitLabel }:
             <li key={s.id} className="cf-service">
               <div className="cf-service-name">
                 <label htmlFor={id(`svc-${s.id}-name`)}>{t.serviceName}</label>
-                <input id={id(`svc-${s.id}-name`)} type="text" placeholder={i === 0 ? t.serviceNamePlaceholder : undefined}
+                <input id={id(`svc-${s.id}-name`)} aria-invalid={badService?.id === s.id && badService.cell === 'name'} type="text" placeholder={i === 0 ? t.serviceNamePlaceholder : undefined}
                   value={s.name} onChange={(e) => updateService(s.id, { name: e.target.value })} />
               </div>
               <div>
                 <label htmlFor={id(`svc-${s.id}-price`)}>{t.servicePrice}</label>
-                <input id={id(`svc-${s.id}-price`)} type="text" inputMode="decimal" placeholder={i === 0 ? t.servicePricePlaceholder : undefined}
+                <input id={id(`svc-${s.id}-price`)} aria-invalid={badService?.id === s.id && badService.cell === 'price'} type="text" inputMode="decimal" placeholder={i === 0 ? t.servicePricePlaceholder : undefined}
                   value={s.price} onChange={(e) => updateService(s.id, { price: e.target.value })} />
               </div>
               <div>
                 <label htmlFor={id(`svc-${s.id}-dur`)}>{t.serviceDuration}</label>
-                <input id={id(`svc-${s.id}-dur`)} type="text" inputMode="numeric" placeholder={i === 0 ? t.serviceDurationPlaceholder : undefined}
+                <input id={id(`svc-${s.id}-dur`)} aria-invalid={badService?.id === s.id && badService.cell === 'dur'} type="text" inputMode="numeric" placeholder={i === 0 ? t.serviceDurationPlaceholder : undefined}
                   value={s.duration} onChange={(e) => updateService(s.id, { duration: e.target.value.replace(/\D/g, '').slice(0, 3) })} />
               </div>
               <button type="button" className="cf-icon-btn" onClick={() => removeService(s.id)}

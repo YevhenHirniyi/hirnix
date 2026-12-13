@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { ROUTES } from '@/config/site/routes';
 import { common } from '@/config/site/uk/common';
+import { isDuration, isPersonName, isTitle, normalizeInstagram, parsePrice } from '@/lib/trial-rules';
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -50,6 +51,7 @@ function parseTrial(body: Record<string, unknown>): TrialProfile | { error: stri
   const firstName = str(body.firstName, 80);
   const lastName = str(body.lastName, 80);
   if (!firstName || !lastName) return { error: 'Missing name' };
+  if (!isPersonName(firstName) || !isPersonName(lastName)) return { error: 'Invalid name' };
 
   const rawServices = Array.isArray(body.services) ? body.services.slice(0, 100) : [];
   const services: TrialService[] = [];
@@ -58,7 +60,9 @@ function parseTrial(body: Record<string, unknown>): TrialProfile | { error: stri
     const name = str(r.name, 150);
     const price = str(r.price, 40);
     const duration = Number(r.duration);
-    if (!name || !price || !Number.isInteger(duration) || duration <= 0 || duration > 999) return { error: 'Invalid service' };
+    if (!name || !price || !isTitle(name, 150) || parsePrice(price) === null || !isDuration(duration)) {
+      return { error: 'Invalid service' };
+    }
     services.push({ name, price, duration });
   }
   if (!services.length) return { error: 'Missing services' };
@@ -104,7 +108,8 @@ function parseLead(body: Record<string, unknown>): Lead | { error: string } {
   if (isTrial) {
     if (!email || !phone) return { error: 'Missing contact' };
     if (!isEmail(email) || !isPhone(phone)) return { error: 'Invalid contact' };
-    if (!str(body.business, 200) || !str(body.link, 300)) return { error: 'Missing business' };
+    if (!isTitle(str(body.business, 200) ?? '')) return { error: 'Invalid business' };
+    if (!normalizeInstagram(str(body.link, 300) ?? '')) return { error: 'Invalid instagram' };
     if (body.format !== 'solo' && body.format !== 'team') return { error: 'Invalid format' };
   } else {
     if (!email || !phone) return { error: 'Missing contact' };
@@ -123,7 +128,7 @@ function parseLead(body: Record<string, unknown>): Lead | { error: string } {
     email,
     phone,
     business: str(body.business ?? body.biz, 200),
-    businessLink: str(body.link, 300),
+    businessLink: isTrial ? normalizeInstagram(str(body.link, 300) ?? '') : str(body.link, 300),
     workFormat: str(body.format, 40),
     comment: profile ? trialSummary(profile) : str(body.comment, 2000),
     intent: str(body.intent, 40),
