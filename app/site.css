@@ -862,3 +862,47 @@ a.sh-lang-item:active { background: var(--brand-soft); }
   .pr-period { flex-direction: column; justify-content: center; gap: 5px; padding: 9px 4px; font-size: 13px; border-radius: 14px; }
   .pr-period-badge { padding: 2px 6px; }
 }
+
+/* ============ Christmas guide promo banner (components/gift/PromoBanner) ============ */
+.gp {
+  position: fixed; z-index: 75; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+  max-width: 440px; margin-left: auto;
+  display: grid; grid-template-columns: 48px 1fr 44px; gap: 12px; align-items: start;
+  padding: 14px 8px 14px 14px; border-radius: 20px;
+  background: #123D2F; color: #FAFAF7;
+  box-shadow: 0 24px 48px -16px rgba(18, 61, 47, 0.45), 0 6px 16px -6px rgba(31, 36, 32, 0.25);
+  transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none;
+  transition: transform 420ms var(--ease-out), opacity 300ms var(--ease-out);
+}
+.gp.is-visible { transform: none; opacity: 1; pointer-events: auto; }
+.gp-art { width: 48px; height: 48px; transform-origin: 50% 90%; }
+.gp.is-visible .gp-art { animation: gp-wiggle 5s ease-in-out 1s infinite; }
+@keyframes gp-wiggle {
+  0%, 82%, 100% { transform: rotate(0); }
+  85% { transform: rotate(-9deg); }
+  89% { transform: rotate(8deg); }
+  93% { transform: rotate(-5deg); }
+  97% { transform: rotate(3deg); }
+}
+.gp-text { margin: 2px 0 10px; font-size: 15px; line-height: 1.4; font-weight: 600; }
+.gp-cta {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border-radius: 12px; background: #C8473B; color: #fff; font-size: 15px; font-weight: 800; text-decoration: none;
+  transition: background-color 150ms var(--ease-out);
+}
+.gp-cta svg { transition: transform 150ms var(--ease-out); }
+.gp-cta:hover { background: #A93A30; }
+.gp-cta:hover svg { transform: translateX(2px); }
+.gp-cta:active { transform: scale(0.97); }
+.gp-cta:focus-visible, .gp-close:focus-visible { outline: 2px solid #E3B341; outline-offset: 2px; }
+.gp-close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin-top: -6px; border: 0; border-radius: 999px; cursor: pointer;
+  background: transparent; color: #FAFAF7; opacity: 0.75;
+  transition: opacity 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+.gp-close:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
+.gp-close:active { transform: scale(0.94); }
+@media (prefers-reduced-motion: reduce) {
+  .gp, .gp.is-visible .gp-art { transition: none; animation: none; }
+}

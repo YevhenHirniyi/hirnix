@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import Script from "next/script";
 import { MetaPixelRouteTracker } from "@/components/site/MetaPixelRouteTracker";
-
-const PIXEL_ID = "2138726340065670";
+import { META_PIXEL_ID as PIXEL_ID } from "@/config/meta";
 
 /**
  * Meta (Facebook) Pixel. Mounted by ConsentTrackers only after cookie consent; no <noscript>

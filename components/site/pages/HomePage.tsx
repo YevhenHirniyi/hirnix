@@ -11,6 +11,8 @@ import { PageJsonLd } from '@/components/site/PageJsonLd';
 import { HERO_VIDEOS, type AssetId } from '@/config/site/assets';
 import { FaqList, ScreenFrame, SectionHead, VideoFrame, createAssetPicker, href } from '@/components/site/blocks';
 import { PlanPrices } from '@/components/site/pricing/Pricing';
+import { PromoBanner } from '@/components/gift/PromoBanner';
+import { giftUk } from '@/config/gift/uk';
 
 export function homeMetadata(locale: Locale): Metadata {
   const t = getCopy(locale).home;
@@ -212,6 +214,8 @@ export function HomePage({ locale }: { locale: Locale }) {
       </main>
 
       <SiteFooter locale={locale} />
+      {/* Christmas guide promo: the guide and /gift are Ukrainian only. */}
+      {locale === 'uk' && <PromoBanner t={giftUk.banner} />}
     </>
   );
 }
