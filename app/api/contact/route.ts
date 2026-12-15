@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { ROUTES } from '@/config/site/routes';
 import { common } from '@/config/site/uk/common';
+import { isBlockedEmail, isBlockedPhone } from '@/lib/blocked-contacts';
 import { isDuration, isPersonName, isTitle, normalizeInstagram, parsePrice } from '@/lib/trial-rules';
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -150,6 +151,11 @@ export async function POST(request: Request) {
   const lead = parseLead(body);
   if ('error' in lead) {
     return Response.json({ error: lead.error }, { status: 400 });
+  }
+
+  // Russian number or email domain: spam. Pretend success, deliver nothing.
+  if (isBlockedPhone(lead.phone) || isBlockedEmail(lead.email)) {
+    return Response.json({ ok: true });
   }
 
   // A lead is delivered through three independent channels (Supabase, Google

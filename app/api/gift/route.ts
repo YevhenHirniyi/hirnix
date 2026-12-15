@@ -1,4 +1,5 @@
 import { after } from 'next/server';
+import { isBlockedEmail } from '@/lib/blocked-contacts';
 import { SITE } from '@/config/seo';
 import { giftUk } from '@/config/gift/uk';
 import {
@@ -76,6 +77,9 @@ export async function POST(request: Request) {
   if (!clients) fields.push('clients');
   if (body.consent !== true) fields.push('consent');
   if (fields.length) return Response.json({ error: 'invalid', fields }, { status: 400 });
+
+  // Russian email domain: spam. Same fake success as the honeypot.
+  if (isBlockedEmail(email)) return Response.json({ ok: true, guideUrl: guideUrl(), botUrl: null });
 
   const rawAttr = (body.attribution && typeof body.attribution === 'object' ? body.attribution : {}) as Record<string, unknown>;
   const attribution: Record<string, string> = {};
