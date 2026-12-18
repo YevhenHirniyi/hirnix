@@ -1,5 +1,6 @@
 import { after } from 'next/server';
-import { isBlockedEmail } from '@/lib/blocked-contacts';
+import { isBlockedEmail, isBlockedPhone } from '@/lib/blocked-contacts';
+import { normalizeInstagram } from '@/lib/trial-rules';
 import { SITE } from '@/config/seo';
 import { giftUk } from '@/config/gift/uk';
 import {
@@ -31,6 +32,7 @@ const RATE_WINDOW_MIN = 10;
 /** A repeated submit within this many minutes does not send the email again. */
 const EMAIL_RESEND_MIN = 2;
 
+const isPhone = (v: string) => /^\+?\d{9,15}$/.test(v.replace(/[\s()\-.]/g, ''));
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
@@ -62,6 +64,9 @@ export async function POST(request: Request) {
 
   const name = str(body.name, 80);
   const email = str(body.email, 200)?.toLowerCase() ?? null;
+  const phone = str(body.phone, 40);
+  const instagramRaw = str(body.instagram, 200);
+  const instagram = instagramRaw ? normalizeInstagram(instagramRaw) : null;
   const country = oneOf<GiftCountry>(COUNTRIES, body.country);
   const occupation = oneOf<GiftOccupation>(OCCUPATIONS, body.occupation);
   const occupationOther = occupation === 'other' ? str(body.occupationOther, 80) : null;
@@ -70,6 +75,8 @@ export async function POST(request: Request) {
   const fields: string[] = [];
   if (!name) fields.push('name');
   if (!email || !isEmail(email)) fields.push('email');
+  if (!phone || !isPhone(phone)) fields.push('phone');
+  if (!instagram) fields.push('instagram');
   if (!country) fields.push('country');
   if (!occupation) fields.push('occupation');
   else if (occupation === 'other' && !occupationOther) fields.push('occupationOther');
@@ -78,8 +85,8 @@ export async function POST(request: Request) {
   if (body.consent !== true) fields.push('consent');
   if (fields.length) return Response.json({ error: 'invalid', fields }, { status: 400 });
 
-  // Russian email domain: spam. Same fake success as the honeypot.
-  if (isBlockedEmail(email)) return Response.json({ ok: true, guideUrl: guideUrl(), botUrl: null });
+  // Russian phone or email domain: spam. Same fake success as the honeypot.
+  if (isBlockedPhone(phone) || isBlockedEmail(email)) return Response.json({ ok: true, guideUrl: guideUrl(), botUrl: null });
 
   const rawAttr = (body.attribution && typeof body.attribution === 'object' ? body.attribution : {}) as Record<string, unknown>;
   const attribution: Record<string, string> = {};
@@ -143,7 +150,8 @@ export async function POST(request: Request) {
       token_expires_at: new Date(now.getTime() + GIFT_TOKEN_DAYS * 86_400_000).toISOString(),
       token_used_at: null,
     } : {}),
-    attribution: Object.keys(attribution).length ? attribution : null,
+    // Phone and Instagram live in this jsonb too: gift_leads has no columns for them.
+    attribution: { ...attribution, phone: phone!, instagram: instagram! },
     event_id: eventId,
     ad_consent: adConsent,
     fbp,
@@ -192,6 +200,9 @@ export async function POST(request: Request) {
       'Дата': pragueTime(saved.created_at),
       "Ім'я": saved.first_name,
       'Email': saved.email,
+      // Leading apostrophe: the sheet keeps "+420…" as text, not a number.
+      'Телефон': `'${phone}`,
+      'Instagram': instagram!,
       'Країна': giftUk.form.countries[saved.country as GiftCountry],
       'Сфера': occupationLabel(saved),
       'Формат роботи': saved.work_setup ? giftUk.form.workSetups[saved.work_setup as GiftWorkSetup] : '',
@@ -208,6 +219,7 @@ export async function POST(request: Request) {
       `${giftUk.notify.title}${isRepeat ? ' (повторно)' : ''}`,
       '',
       `👤 ${v(saved.first_name)} · ${v(saved.email)}`,
+      `📞 ${v(phone)} · ${v(instagram)}`,
       `📍 ${v(giftUk.form.countries[saved.country as GiftCountry])} · ${v(occupationLabel(saved))}`,
       `💼 ${v(saved.work_setup ? giftUk.form.workSetups[saved.work_setup as GiftWorkSetup] : null)}`,
       `👥 Клієнтів/міс: ${v(saved.clients_per_month ? giftUk.form.clientCounts[saved.clients_per_month as GiftClientCount] : null)}`,

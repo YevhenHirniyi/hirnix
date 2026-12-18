@@ -99,6 +99,29 @@
 .gf-input:focus { outline: none; border-color: var(--brand-primary); box-shadow: 0 0 0 3px rgba(47, 143, 107, 0.25); background: #fff; }
 .gf-input[aria-invalid="true"] { border-color: var(--gf-red); }
 .gf-hint { margin: 6px 0 0; font-size: 14px; color: #5F665F; }
+
+/* Phone with country picker (react-phone-number-input), styled like .gf-input. */
+.gf-phone {
+  display: flex; align-items: stretch; min-height: 54px; overflow: hidden;
+  background: var(--gf-paper); border: 1.5px solid #C9CBC4; border-radius: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.gf-phone:hover { border-color: #9CA19B; }
+.gf-phone:focus-within { border-color: var(--brand-primary); box-shadow: 0 0 0 3px rgba(47, 143, 107, 0.25); background: #fff; }
+.gf-phone:has([aria-invalid="true"]) { border-color: var(--gf-red); }
+.gf-phone .PhoneInputCountry {
+  position: relative; display: flex; align-items: center; gap: 6px; margin: 0;
+  padding: 0 10px 0 16px; border-right: 1px solid #DEDFD9; cursor: pointer;
+}
+.gf-phone .PhoneInputCountrySelect { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.gf-phone .PhoneInputCountrySelect:focus-visible + .PhoneInputCountryIcon { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+.gf-phone .PhoneInputCountryIcon { width: 22px; height: 15px; border-radius: 3px; overflow: hidden; box-shadow: none; background: none; }
+.gf-phone .PhoneInputCountryIconImg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gf-phone .PhoneInputCountrySelectArrow { color: #5F665F; opacity: 1; margin-left: 2px; }
+.gf-phone input.PhoneInputInput {
+  flex: 1; min-width: 0; padding: 0 16px; border: 0; background: transparent; outline: none;
+  font: inherit; font-size: 17px; color: var(--gf-ink);
+}
 .gf-error { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: #A93A30; }
 .gf-error--form { margin: 10px 0 0; text-align: center; }
 .gf-error--form:empty { display: none; }

@@ -3,15 +3,17 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Loader2 } from 'lucide-react';
+import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
 import type { GiftCopy } from '@/config/gift/uk';
 import {
   CLIENT_COUNTS, COUNTRIES, GIFT_LANDING_VARIANT, GIFT_THANKS_PATH, OCCUPATIONS, WORK_SETUPS,
 } from '@/config/gift/settings';
 import { readConsent } from '@/components/site/legal/consent';
+import { normalizeInstagram } from '@/lib/trial-rules';
 import { markGiftDone, newId, readCookie, setHandoff, trackGift } from './client';
 
-type Field = 'name' | 'email' | 'country' | 'occupation' | 'occupationOther' | 'workSetup' | 'clients' | 'consent';
-const FIELD_ORDER: Field[] = ['name', 'email', 'country', 'occupation', 'occupationOther', 'workSetup', 'clients', 'consent'];
+type Field = 'name' | 'email' | 'phone' | 'instagram' | 'country' | 'occupation' | 'occupationOther' | 'workSetup' | 'clients' | 'consent';
+const FIELD_ORDER: Field[] = ['name', 'email', 'phone', 'instagram', 'country', 'occupation', 'occupationOther', 'workSetup', 'clients', 'consent'];
 type ErrorKey = keyof GiftCopy['form']['errors'];
 
 const PASSED_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'] as const;
@@ -22,6 +24,8 @@ export function GiftForm({ t, privacyHref }: { t: GiftCopy['form']; privacyHref:
   const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState<string | undefined>(undefined);
+  const [instagram, setInstagram] = useState('');
   const [country, setCountry] = useState('');
   const [occupation, setOccupation] = useState('');
   const [occupationOther, setOccupationOther] = useState('');
@@ -56,6 +60,10 @@ export function GiftForm({ t, privacyHref }: { t: GiftCopy['form']; privacyHref:
     const e: Partial<Record<Field, string>> = {};
     if (!name.trim()) e.name = t.errors.name;
     if (!isEmail(email)) e.email = t.errors.email;
+    if (!phone) e.phone = t.errors.phoneRequired;
+    else if (!isValidPhoneNumber(phone)) e.phone = t.errors.phone;
+    if (!instagram.trim()) e.instagram = t.errors.instagramRequired;
+    else if (!normalizeInstagram(instagram)) e.instagram = t.errors.instagram;
     if (!country) e.country = t.errors.country;
     if (!occupation) e.occupation = t.errors.occupation;
     else if (occupation === 'other' && !occupationOther.trim()) e.occupationOther = t.errors.occupationOther;
@@ -104,7 +112,7 @@ export function GiftForm({ t, privacyHref }: { t: GiftCopy['form']; privacyHref:
         signal: abort.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: name.trim(), email: email.trim(), country, occupation,
+          name: name.trim(), email: email.trim(), phone: phone ?? '', instagram: instagram.trim(), country, occupation,
           occupationOther: occupation === 'other' ? occupationOther.trim() : null, workSetup, clients,
           consent, website, leadId: leadId.current, eventId: eventId.current,
           adConsent: readConsent() === 'granted', fbp: readCookie('_fbp'), fbc: readCookie('_fbc'),
@@ -143,6 +151,8 @@ export function GiftForm({ t, privacyHref }: { t: GiftCopy['form']; privacyHref:
 
   const n = ids('name');
   const em = ids('email');
+  const ph = ids('phone');
+  const ig = ids('instagram');
   const co = ids('country');
   const oc = ids('occupation');
   const oo = ids('occupationOther');
@@ -175,10 +185,35 @@ export function GiftForm({ t, privacyHref }: { t: GiftCopy['form']; privacyHref:
           placeholder={t.emailPlaceholder} value={email}
           onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors({ ...errors, email: undefined }); }}
           onBlur={() => { if (email && !isEmail(email)) setErrors((p) => ({ ...p, email: t.errors.email })); }}
-          aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? `${em.err} ${em.input}-hint` : `${em.input}-hint`}
+          aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? em.err : undefined}
         />
-        <p id={`${em.input}-hint`} className="gf-hint">{t.emailHint}</p>
         {errors.email && <p id={em.err} className="gf-error">{errors.email}</p>}
+      </div>
+
+      <div className="gf-field">
+        <label htmlFor={ph.input} className="gf-label">{t.phone}</label>
+        <PhoneInput
+          id={ph.input} data-field="phone" className="gf-phone" international
+          defaultCountry={country === 'pl' ? 'PL' : 'CZ'}
+          autoComplete="tel" enterKeyHint="next" value={phone}
+          onChange={(v) => { setPhone(v); if (errors.phone) setErrors((p) => ({ ...p, phone: undefined })); }}
+          onBlur={() => { if (phone && !isValidPhoneNumber(phone)) setErrors((p) => ({ ...p, phone: t.errors.phone })); }}
+          aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? ph.err : undefined}
+        />
+        {errors.phone && <p id={ph.err} className="gf-error">{errors.phone}</p>}
+      </div>
+
+      <div className="gf-field">
+        <label htmlFor={ig.input} className="gf-label">{t.instagram}</label>
+        <input
+          id={ig.input} data-field="instagram" className="gf-input" type="text" name="instagram" inputMode="url"
+          autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="next" maxLength={200}
+          placeholder={t.instagramPlaceholder} value={instagram}
+          onChange={(e) => { setInstagram(e.target.value); if (errors.instagram) setErrors({ ...errors, instagram: undefined }); }}
+          onBlur={() => { if (instagram.trim() && !normalizeInstagram(instagram)) setErrors((p) => ({ ...p, instagram: t.errors.instagram })); }}
+          aria-invalid={Boolean(errors.instagram)} aria-describedby={errors.instagram ? ig.err : undefined}
+        />
+        {errors.instagram && <p id={ig.err} className="gf-error">{errors.instagram}</p>}
       </div>
 
       <fieldset className="gf-field" aria-describedby={errors.country ? co.err : undefined}>
