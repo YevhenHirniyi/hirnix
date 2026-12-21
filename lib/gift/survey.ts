@@ -118,11 +118,13 @@ export function feedbackCell(s: GiftSurvey): string {
 /** Sends every question that is due. Safe to call any number of times. */
 export async function runSurveyTick(now = Date.now()) {
   const result = { csat: 0, nps: 0, blocked: 0, failed: 0, enabled: GIFT_SURVEY.enabled };
-  if (!GIFT_SURVEY.enabled || isQuietHours(now)) return result;
+  const onlyTest = !GIFT_SURVEY.enabled;
+  if ((onlyTest && !GIFT_SURVEY.testLeadIds.length) || isQuietHours(now)) return result;
 
   const db = giftDb();
-  const { data: leads, error } = await db.from('gift_leads')
-    .select('*')
+  let query = db.from('gift_leads').select('*');
+  if (onlyTest) query = query.in('id', [...GIFT_SURVEY.testLeadIds]);
+  const { data: leads, error } = await query
     .eq('status', 'telegram_connected')
     .not('telegram_chat_id', 'is', null)
     .is('drip_stopped_at', null)

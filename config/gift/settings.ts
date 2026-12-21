@@ -24,6 +24,8 @@ export const GIFT_STUDIO_TELEGRAM = 'https://t.me/hirnix_studio';
 export const GIFT_SURVEY = {
   /** Off until the owner says when and to whom to send. Nothing is sent while false. */
   enabled: false,
+  /** While off, only these leads (gift_leads.id) get the questions: owner's tests. */
+  testLeadIds: ['c80970d4-ac80-41eb-a958-a1c6d1e470b3'] as readonly string[],
   afterH: 2,
   /** Only leads who connected Telegram within this many days get the questions. */
   windowDays: 7,
