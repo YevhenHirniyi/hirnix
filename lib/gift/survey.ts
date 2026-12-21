@@ -31,6 +31,8 @@ export interface GiftSurvey {
   /** A low score asked "what to improve?": the next text from the lead is the answer. */
   awaiting?: SurveyKind | null;
   awaiting_at?: string | null;
+  /** "What to improve?" was asked (once per lead). */
+  feedback_asked_at?: string | null;
   feedback_csat?: string | null;
   feedback_nps?: string | null;
 }
@@ -111,8 +113,7 @@ const surveyText = (kind: SurveyKind, lead: GiftLead) =>
 
 /** The "Відгук" column: both free-text answers, if any. */
 export function feedbackCell(s: GiftSurvey): string {
-  return [s.feedback_csat && `CSAT: ${s.feedback_csat}`, s.feedback_nps && `NPS: ${s.feedback_nps}`]
-    .filter(Boolean).join('\n');
+  return [s.feedback_csat, s.feedback_nps].filter(Boolean).join('\n');
 }
 
 /** Sends every question that is due. Safe to call any number of times. */

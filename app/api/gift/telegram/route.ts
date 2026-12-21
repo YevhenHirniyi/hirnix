@@ -200,8 +200,10 @@ async function onText(chatId: number, text: string) {
     await sendBotMessage(chatId, escapeHtml(t.unknown), menuFor(lead));
     return;
   }
-  const kind = saved.before.awaiting as SurveyKind;
-  const score = kind === 'csat' ? `CSAT ${saved.before.csat}/5` : `NPS ${saved.before.nps}/10`;
+  // Both scores, if given: the text may be about either.
+  const fresh = readSurvey(saved.lead);
+  const score = [fresh.csat != null && `CSAT ${fresh.csat}/5`, fresh.nps != null && `NPS ${fresh.nps}/10`]
+    .filter(Boolean).join(' · ');
   await sendBotMessage(chatId, escapeHtml(t.feedbackThanks), menuFor(saved.lead));
   await Promise.allSettled([
     syncSheet(lead.id, { 'Відгук': feedbackCell(readSurvey(saved.lead)) }),
@@ -227,13 +229,16 @@ async function onScore(q: Callback, kind: SurveyKind, score: number) {
 
   const low = score <= (kind === 'csat' ? GIFT_SURVEY.csatLowMax : GIFT_SURVEY.npsLowMax);
   const now = new Date().toISOString();
+  // "What to improve?" is asked once per lead: a second low score (both
+  // questions come together) or one after "skip" does not ask again.
+  let ask = false;
   const saved = await updateSurvey(lead.id, (s) => {
     if (s[kind] != null) return null; // answered already
+    ask = low && !s.feedback_asked_at && !s.awaiting;
     return {
       [kind]: score,
       [`${kind}_at`]: now,
-      // A low score waits for "what to improve?"; a new answer replaces an older wait.
-      ...(low ? { awaiting: kind, awaiting_at: now } : s.awaiting === kind ? { awaiting: null, awaiting_at: null } : {}),
+      ...(ask ? { awaiting: kind, awaiting_at: now, feedback_asked_at: now } : {}),
     };
   });
 
@@ -253,7 +258,7 @@ async function onScore(q: Callback, kind: SurveyKind, score: number) {
     reply_markup: { inline_keyboard: [] },
   });
 
-  if (low) {
+  if (ask) {
     await sendBotMessage(chatId, t.askFeedback, [[{ text: t.skipFeedback, callback_data: 'f:skip' }]]);
   } else if (kind === 'nps' && score >= GIFT_SURVEY.npsPromoterMin) {
     await sendBotMessage(chatId, escapeHtml(t.share.text), [[{ text: t.share.button, url: shareUrl }]]);
