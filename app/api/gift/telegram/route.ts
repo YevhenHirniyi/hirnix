@@ -1,54 +1,77 @@
+import { after } from 'next/server';
 import { SITE } from '@/config/seo';
+import contacts from '@/config/contacts';
 import { giftUk } from '@/config/gift/uk';
 import { GIFT_DRIP } from '@/config/gift/drip';
-import { GIFT_PATH, TRACKING_METHODS, type GiftTrackingMethod } from '@/config/gift/settings';
+import {
+  GIFT_PATH, GIFT_STUDIO_TELEGRAM, GIFT_SURVEY, TRACKING_METHODS, type GiftTrackingMethod,
+} from '@/config/gift/settings';
 import {
   escapeHtml, giftDb, notifyOwner, pragueTime, sendBotMessage, sendGuideDocument, sendMetaEvent, SHEET_STATUS, syncSheet, tg,
-  type GiftLead,
+  type GiftLead, type ReplyKeyboard,
 } from '@/lib/gift/server';
+import {
+  ensureBotSetup, feedbackCell, notifyScore, readSurvey, runSurveyTick, updateSurvey, type SurveyKind,
+} from '@/lib/gift/survey';
 
 /**
  * POST /api/gift/telegram — webhook of the gift bot (GIFT_BOT_TOKEN).
  * Register it once with secret_token = GIFT_BOT_WEBHOOK_SECRET (docs/gift-setup.md).
  *
- *   /start <token>  link the chat to the lead (token: one-time, GIFT_TOKEN_DAYS), send the guide (PDF + greeting)
- *   /start          already linked: guide again (and resume after /stop); otherwise: back to the form
- *   /stop           stop the nurture sequence at once
+ *   /start <token>  link the chat to the lead (token: one-time, GIFT_TOKEN_DAYS), send the guide + the menu
+ *   /start          main menu (unlinked chats: back to the form)
+ *   /guide          the guide again               (menu button "📘 Мій гайд")
+ *   /contact        Telegram + phone of the studio (menu button "💬 Зв'язатися")
+ *   /stop           stop bot messages              (menu button "🔕 …"; "🔔 …" turns them back on)
+ *   button c:<1-5>  CSAT answer, n:<0-10> NPS answer, f:skip skips "what to improve?" (lib/gift/survey.ts)
  *   button m:<key>  answer to "how do you track clients" (question off for now) → gift_leads.tracking_method
+ *   any other text  the answer to "what to improve?" when one is awaited, otherwise a hint to use the menu
  */
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 const t = giftUk.bot;
 const formUrl = `${SITE.url}${GIFT_PATH}?utm_source=telegram&utm_medium=bot`;
+const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(
+  `${SITE.url}${GIFT_PATH}?utm_source=telegram&utm_medium=referral&utm_campaign=gift_share`,
+)}&text=${encodeURIComponent(t.share.message)}`;
+const H = 3_600_000;
 
 interface TgChat { id: number; type: string }
 interface TgUpdate {
   message?: { chat: TgChat; text?: string; from?: { username?: string } };
   callback_query?: { id: string; data?: string; from: { id: number }; message?: { chat: TgChat; message_id: number } };
 }
+type Callback = NonNullable<TgUpdate['callback_query']>;
+
+const menu = (stopped: boolean): ReplyKeyboard => ({
+  keyboard: [
+    [{ text: t.menu.guide }, { text: t.menu.contact }],
+    [{ text: stopped ? t.menu.resume : t.menu.stop }],
+  ],
+  resize_keyboard: true,
+  is_persistent: true,
+  input_field_placeholder: t.menu.placeholder,
+});
+const menuFor = (lead: GiftLead | null) => (lead ? menu(Boolean(lead.drip_stopped_at)) : undefined);
 
 const sendGuide = (chatId: number, text: string) => sendGuideDocument(chatId, escapeHtml(text), t.openGuide);
+const sendNoToken = (chatId: number) => sendBotMessage(chatId, escapeHtml(t.noToken), [[{ text: t.openForm, url: formUrl }]]);
 
 async function leadByChat(chatId: number): Promise<GiftLead | null> {
   const { data } = await giftDb().from('gift_leads').select('*').eq('telegram_chat_id', chatId).maybeSingle<GiftLead>();
   return data;
 }
 
+// ---------- Commands and menu buttons ----------
+
 async function onStart(chatId: number, payload: string, username: string | null) {
   const db = giftDb();
   const linked = await leadByChat(chatId);
 
   if (!payload) {
-    if (linked) {
-      if (linked.drip_stopped_at) {
-        await db.from('gift_leads').update({ drip_stopped_at: null, updated_at: new Date().toISOString() }).eq('id', linked.id);
-        await sendBotMessage(chatId, escapeHtml(t.resumed));
-        await syncSheet(linked.id, { 'Розсилка': 'Активна' });
-      }
-      await sendGuide(chatId, t.alreadyConnected(linked.first_name));
-      return;
-    }
-    await sendBotMessage(chatId, escapeHtml(t.noToken), [[{ text: t.openForm, url: formUrl }]]);
+    if (linked) await sendBotMessage(chatId, escapeHtml(t.mainMenu(linked.first_name)), menuFor(linked));
+    else await sendNoToken(chatId);
     return;
   }
 
@@ -57,7 +80,8 @@ async function onStart(chatId: number, payload: string, username: string | null)
   if (!lead || lead.token_used_at || expired) {
     // Same person tapping the link again: not an error for them.
     if (lead && lead.telegram_chat_id === chatId) {
-      await sendGuide(chatId, t.alreadyConnected(lead.first_name));
+      await sendGuide(chatId, t.guideAgain(lead.first_name));
+      await sendBotMessage(chatId, t.menuHint, menuFor(lead));
     } else {
       await sendBotMessage(chatId, escapeHtml(t.tokenInvalid), [[{ text: t.openForm, url: formUrl }]]);
     }
@@ -91,6 +115,7 @@ async function onStart(chatId: number, payload: string, username: string | null)
   }
 
   await sendGuide(chatId, t.welcome(lead.first_name));
+  await sendBotMessage(chatId, t.menuHint, menu(false));
 
   await Promise.allSettled([
     // Server-only event: the visitor is in Telegram, not on the site.
@@ -110,12 +135,31 @@ async function onStart(chatId: number, payload: string, username: string | null)
   ]);
 }
 
+async function onGuide(chatId: number) {
+  const lead = await leadByChat(chatId);
+  if (!lead) return sendNoToken(chatId);
+  await sendGuide(chatId, t.guideAgain(lead.first_name));
+}
+
+async function onContact(chatId: number) {
+  await sendBotMessage(chatId, t.contact.text(escapeHtml(contacts.phoneDisplay), escapeHtml(contacts.emailDisplay)), [
+    [{ text: t.contact.telegram, url: GIFT_STUDIO_TELEGRAM }],
+    [{ text: t.contact.copyPhone, copy_text: { text: contacts.phoneDisplay } }],
+  ]);
+  // Contact card: one tap to call or save the number.
+  await tg('sendContact', {
+    chat_id: chatId,
+    phone_number: contacts.phoneDisplay.replace(/\s/g, ''),
+    first_name: t.contact.contactName,
+  });
+}
+
 async function onStop(chatId: number) {
   const now = new Date().toISOString();
   const { data } = await giftDb().from('gift_leads').update({ drip_stopped_at: now, updated_at: now })
     .eq('telegram_chat_id', chatId).select('id, first_name, email');
-  await sendBotMessage(chatId, escapeHtml(t.stopped));
   const lead = data?.[0];
+  await sendBotMessage(chatId, escapeHtml(t.stopped), lead ? menu(true) : undefined);
   if (lead) {
     await Promise.allSettled([
       syncSheet(lead.id, { 'Розсилка': 'Зупинено (/stop)' }),
@@ -124,17 +168,118 @@ async function onStop(chatId: number) {
   }
 }
 
-async function onAnswer(q: NonNullable<TgUpdate['callback_query']>) {
+async function onResume(chatId: number) {
+  const now = new Date().toISOString();
+  const { data } = await giftDb().from('gift_leads').update({ drip_stopped_at: null, updated_at: now })
+    .eq('telegram_chat_id', chatId).select('id, first_name, email');
+  const lead = data?.[0];
+  if (!lead) return sendNoToken(chatId);
+  await sendBotMessage(chatId, escapeHtml(t.resumed), menu(false));
+  await Promise.allSettled([
+    syncSheet(lead.id, { 'Розсилка': 'Активна' }),
+    notifyOwner(`▶️ Гайд · знову увімкнув повідомлення: ${escapeHtml(lead.first_name)} · ${escapeHtml(lead.email)}`),
+  ]);
+}
+
+/** Text that is not a command: the answer to "what to improve?", or a hint. */
+async function onText(chatId: number, text: string) {
+  const lead = await leadByChat(chatId);
+  const s = lead ? readSurvey(lead) : {};
+  const waiting = lead && s.awaiting && s.awaiting_at
+    && Date.now() - Date.parse(s.awaiting_at) < GIFT_SURVEY.feedbackWindowH * H;
+  if (!lead || !waiting) {
+    await sendBotMessage(chatId, escapeHtml(t.unknown), menuFor(lead));
+    return;
+  }
+  const answer = text.slice(0, 1000);
+  const saved = await updateSurvey(lead.id, (cur) => {
+    if (!cur.awaiting) return null;
+    return { [`feedback_${cur.awaiting}`]: answer, awaiting: null, awaiting_at: null };
+  });
+  if (!saved) {
+    await sendBotMessage(chatId, escapeHtml(t.unknown), menuFor(lead));
+    return;
+  }
+  const kind = saved.before.awaiting as SurveyKind;
+  const score = kind === 'csat' ? `CSAT ${saved.before.csat}/5` : `NPS ${saved.before.nps}/10`;
+  await sendBotMessage(chatId, escapeHtml(t.feedbackThanks), menuFor(saved.lead));
+  await Promise.allSettled([
+    syncSheet(lead.id, { 'Відгук': feedbackCell(readSurvey(saved.lead)) }),
+    notifyOwner(`💬 Відгук (${score}) · ${escapeHtml(lead.first_name)} · ${escapeHtml(lead.email)}\n\n${escapeHtml(answer)}`),
+  ]);
+}
+
+// ---------- Inline buttons ----------
+
+const clearButtons = (q: Callback) => q.message
+  ? tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } })
+  : null;
+
+async function onScore(q: Callback, kind: SurveyKind, score: number) {
+  const chatId = q.message?.chat.id;
+  const max = kind === 'csat' ? 5 : 10;
+  const lead = chatId ? await leadByChat(chatId) : null;
+  if (!chatId || !lead || !Number.isInteger(score) || score < (kind === 'csat' ? 1 : 0) || score > max) {
+    await tg('answerCallbackQuery', { callback_query_id: q.id, text: t.staleButton });
+    await clearButtons(q);
+    return;
+  }
+
+  const low = score <= (kind === 'csat' ? GIFT_SURVEY.csatLowMax : GIFT_SURVEY.npsLowMax);
+  const now = new Date().toISOString();
+  const saved = await updateSurvey(lead.id, (s) => {
+    if (s[kind] != null) return null; // answered already
+    return {
+      [kind]: score,
+      [`${kind}_at`]: now,
+      // A low score waits for "what to improve?"; a new answer replaces an older wait.
+      ...(low ? { awaiting: kind, awaiting_at: now } : s.awaiting === kind ? { awaiting: null, awaiting_at: null } : {}),
+    };
+  });
+
+  if (!saved) {
+    await tg('answerCallbackQuery', { callback_query_id: q.id, text: t.alreadyAnswered });
+    await clearButtons(q);
+    return;
+  }
+
+  await tg('answerCallbackQuery', { callback_query_id: q.id });
+  // The question turns into "your score: N" and loses its buttons.
+  await tg('editMessageText', {
+    chat_id: chatId,
+    message_id: q.message!.message_id,
+    text: kind === 'csat' ? t.csat.answered(score) : t.nps.answered(score),
+    parse_mode: 'HTML',
+    reply_markup: { inline_keyboard: [] },
+  });
+
+  if (low) {
+    await sendBotMessage(chatId, t.askFeedback, [[{ text: t.skipFeedback, callback_data: 'f:skip' }]]);
+  } else if (kind === 'nps' && score >= GIFT_SURVEY.npsPromoterMin) {
+    await sendBotMessage(chatId, escapeHtml(t.share.text), [[{ text: t.share.button, url: shareUrl }]]);
+  }
+
+  await Promise.allSettled([
+    syncSheet(lead.id, { [kind === 'csat' ? 'CSAT' : 'NPS']: score }),
+    notifyScore(lead, kind, score),
+  ]);
+}
+
+async function onSkipFeedback(q: Callback) {
+  const chatId = q.message?.chat.id;
+  const lead = chatId ? await leadByChat(chatId) : null;
+  if (lead) await updateSurvey(lead.id, (s) => (s.awaiting ? { awaiting: null, awaiting_at: null } : null));
+  await tg('answerCallbackQuery', { callback_query_id: q.id, text: t.feedbackSkipped });
+  await clearButtons(q);
+}
+
+async function onTrackingAnswer(q: Callback) {
   const method = q.data?.slice(2) as GiftTrackingMethod;
   const chatId = q.message?.chat.id;
-  // Remove the buttons so the question is answered once (also stale or unknown ones).
-  const clearButtons = () => q.message
-    ? tg('editMessageReplyMarkup', { chat_id: chatId, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } })
-    : null;
-  if (!chatId || !q.data?.startsWith('m:') || !TRACKING_METHODS.includes(method)) {
+  if (!chatId || !TRACKING_METHODS.includes(method)) {
     // Every tap must be answered, or Telegram keeps the button spinning.
     await tg('answerCallbackQuery', { callback_query_id: q.id, text: t.staleButton });
-    await clearButtons();
+    await clearButtons(q);
     return;
   }
   const now = new Date().toISOString();
@@ -142,10 +287,10 @@ async function onAnswer(q: NonNullable<TgUpdate['callback_query']>) {
     .eq('telegram_chat_id', chatId).select('id, first_name');
   await tg('answerCallbackQuery', { callback_query_id: q.id });
   const lead = data?.[0];
-  await clearButtons();
+  await clearButtons(q);
   if (!lead) {
     // The chat is not linked to a lead (e.g. an old message): back to the form.
-    await sendBotMessage(chatId, escapeHtml(t.noToken), [[{ text: t.openForm, url: formUrl }]]);
+    await sendNoToken(chatId);
     return;
   }
   await Promise.allSettled([
@@ -154,6 +299,26 @@ async function onAnswer(q: NonNullable<TgUpdate['callback_query']>) {
   ]);
   await sendBotMessage(chatId, escapeHtml(t.answered(t.methods[method], GIFT_DRIP.length > 0)));
 }
+
+async function onCallback(q: Callback) {
+  const data = q.data ?? '';
+  if (data.startsWith('c:')) return onScore(q, 'csat', Number(data.slice(2)));
+  if (data.startsWith('n:')) return onScore(q, 'nps', Number(data.slice(2)));
+  if (data === 'f:skip') return onSkipFeedback(q);
+  if (data.startsWith('m:')) return onTrackingAnswer(q);
+  await tg('answerCallbackQuery', { callback_query_id: q.id, text: t.staleButton });
+  await clearButtons(q);
+}
+
+// ---------- Webhook ----------
+
+/** Menu buttons send their label as text. */
+const MENU_ACTIONS: Record<string, string> = {
+  [t.menu.guide]: '/guide',
+  [t.menu.contact]: '/contact',
+  [t.menu.stop]: '/stop',
+  [t.menu.resume]: '/resume',
+};
 
 export async function POST(request: Request) {
   const secret = process.env.GIFT_BOT_WEBHOOK_SECRET;
@@ -172,16 +337,32 @@ export async function POST(request: Request) {
   try {
     const msg = update.message;
     if (msg?.chat.type === 'private' && msg.text) {
-      const [command, ...rest] = msg.text.trim().split(/\s+/);
+      const text = msg.text.trim();
+      const [command, ...rest] = (MENU_ACTIONS[text] ?? text).split(/\s+/);
       const cmd = command.toLowerCase().replace(/@.*$/, '');
-      if (cmd === '/start') await onStart(msg.chat.id, (rest[0] ?? '').slice(0, 64), msg.from?.username ?? null);
-      else if (cmd === '/stop') await onStop(msg.chat.id);
-      else await sendBotMessage(msg.chat.id, escapeHtml(t.unknown));
+      const chatId = msg.chat.id;
+      if (cmd === '/start') await onStart(chatId, (rest[0] ?? '').slice(0, 64), msg.from?.username ?? null);
+      else if (cmd === '/guide') await onGuide(chatId);
+      else if (cmd === '/contact') await onContact(chatId);
+      else if (cmd === '/stop') await onStop(chatId);
+      else if (cmd === '/resume') await onResume(chatId);
+      else if (text.startsWith('/')) await sendBotMessage(chatId, escapeHtml(t.unknown), menuFor(await leadByChat(chatId)));
+      else await onText(chatId, text);
     } else if (update.callback_query) {
-      await onAnswer(update.callback_query);
+      await onCallback(update.callback_query);
     }
   } catch (err) {
     console.error('Gift bot error:', err);
   }
+
+  // Backup for the 15-minute tick: due survey questions go out on any bot activity too.
+  after(async () => {
+    try {
+      await ensureBotSetup();
+      await runSurveyTick();
+    } catch (err) {
+      console.error('Gift survey tick error:', err);
+    }
+  });
   return Response.json({ ok: true });
 }

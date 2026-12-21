@@ -12,7 +12,8 @@ Meta ads → `/gift` (form) → `/gift/thanks` → Telegram bot → 7-day nurtur
 | Pages | `app/(uk)/gift/page.tsx`, `app/(uk)/gift/thanks/page.tsx`, styles in `app/(uk)/gift/gift.css` |
 | Components | `components/gift/` (form, thanks, sticky button, home banner, SVG art) |
 | Form API | `app/api/gift/route.ts` |
-| Bot webhook | `app/api/gift/telegram/route.ts` |
+| Bot webhook: menu, contacts, survey answers | `app/api/gift/telegram/route.ts` |
+| Bot surveys (CSAT ~2 h after the guide, NPS ~2 h later) | `lib/gift/survey.ts`, run by `app/api/gift/tick/route.ts` every 15 min from `.github/workflows/gift-tick.yml` |
 | Daily job: 24 h reminder email + nurture | `app/api/gift/cron/route.ts` (09:00 UTC, `vercel.json`) |
 | Unsubscribe link in emails | `app/api/gift/unsubscribe/route.ts` |
 | Database | `supabase/migrations/20261213_create_gift_leads.sql` (table `gift_leads`) |
@@ -44,7 +45,7 @@ Already in place: `NEXT_PUBLIC_SUPABASE_URL`, `TELEGRAM_BOT_TOKEN` / `TELEGRAM_C
 ## Launch steps
 
 1. Apply the migration in Supabase (SQL editor or `supabase db push`).
-2. Create the bot in @BotFather; set commands: `start - Отримати гайд`, `stop - Зупинити повідомлення`.
+2. Create the bot in @BotFather. Commands (`start`, `guide`, `contact`, `stop`) are set by the server on `/api/gift/tick`.
 3. Add the variables above in Vercel and deploy.
 4. Register the webhook once:
    ```
@@ -70,6 +71,13 @@ Already in place: `NEXT_PUBLIC_SUPABASE_URL`, `TELEGRAM_BOT_TOKEN` / `TELEGRAM_C
 Every event updates one row per lead in the sheet (column "Lead ID", hidden): form submit (new row or "Заявок" +1),
 Telegram connected, answer to the question, nurture day, /stop, blocked bot, reminder email, unsubscribe.
 The tracking bot (GIFT_NOTIFY_*, falling back to the site notification bot) gets a short message for new leads, connections, answers, /stop and unsubscribes.
+
+## Bot menu and surveys
+
+- Menu under the input field: «📘 Мій гайд», «💬 Зв’язатися» (Telegram @hirnix_studio, phone with copy button and a contact card), «🔕 Вимкнути / 🔔 Увімкнути повідомлення».
+- CSAT 1–5 about 2 h after the guide, NPS 0–10 about 2 h after CSAT; nothing between 21:00 and 9:00 Prague time, only leads connected in the last 7 days, not after /stop.
+- CSAT 1–3 or NPS 0–6: the bot asks "what to improve?" and forwards the next text (within 24 h). NPS 9–10: a "share with a colleague" button (`utm_medium=referral&utm_campaign=gift_share`).
+- No database columns: the state is in `gift_leads.attribution.survey` (jsonb). Sheet columns «CSAT», «NPS», «Відгук».
 
 ## Rules built in
 

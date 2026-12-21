@@ -151,7 +151,11 @@ export async function POST(request: Request) {
       token_used_at: null,
     } : {}),
     // Phone and Instagram live in this jsonb too: gift_leads has no columns for them.
-    attribution: { ...attribution, phone: phone!, instagram: instagram! },
+    attribution: {
+      ...attribution, phone: phone!, instagram: instagram!,
+      // The bot survey (lib/gift/survey.ts) must survive a repeated submit.
+      ...(existing?.attribution?.survey ? { survey: existing.attribution.survey } : {}),
+    },
     event_id: eventId,
     ad_consent: adConsent,
     fbp,

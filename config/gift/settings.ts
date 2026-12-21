@@ -13,6 +13,28 @@ export const GIFT_GUIDE_FILE = '/guides/hirnix-christmas-gift.pdf';
 /** Last day the home-page banner is shown (inclusive, Prague time). TODO: confirm the end date. */
 export const GIFT_PROMO_ENDS = '2027-01-31';
 
+/** Studio's working Telegram ("Зв'язатися" in the bot). */
+export const GIFT_STUDIO_TELEGRAM = 'https://t.me/hirnix_studio';
+
+/**
+ * Bot surveys (lib/gift/survey.ts): CSAT this long after the guide was sent,
+ * NPS this long after the CSAT question. Nothing goes out in quiet hours
+ * (Prague time); it waits for the morning.
+ */
+export const GIFT_SURVEY = {
+  csatAfterH: 2,
+  npsAfterH: 2,
+  /** Only leads who connected Telegram within this many days get the questions. */
+  windowDays: 7,
+  quietFromHour: 21,
+  quietToHour: 9,
+  /** Low scores get "what to improve?"; the next text within this window is the answer. */
+  csatLowMax: 3,
+  npsLowMax: 6,
+  npsPromoterMin: 9,
+  feedbackWindowH: 24,
+} as const;
+
 /** The Telegram start token works once and expires after this many days. */
 export const GIFT_TOKEN_DAYS = 7;
 

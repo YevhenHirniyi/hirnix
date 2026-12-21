@@ -41,8 +41,11 @@ async function setup() {
   console.log(`Bot: @${me.username} (${me.first_name})`);
   await api('setMyCommands', {
     commands: [
-      { command: 'start', description: 'Отримати гайд' },
-      { command: 'stop', description: 'Зупинити повідомлення' },
+      // Same list as giftUk.bot.commands (the server also sets it on /api/gift/tick).
+      { command: 'start', description: 'Головне меню' },
+      { command: 'guide', description: 'Отримати гайд ще раз' },
+      { command: 'contact', description: 'Зв’язатися з нами' },
+      { command: 'stop', description: 'Вимкнути повідомлення' },
     ],
   });
   await api('setMyDescription', {

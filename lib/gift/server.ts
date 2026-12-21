@@ -28,6 +28,7 @@ export function giftDb(): SupabaseClient {
 export interface GiftLead {
   id: string;
   created_at: string;
+  updated_at: string;
   email: string;
   first_name: string;
   country: string;
@@ -41,6 +42,7 @@ export interface GiftLead {
   token_expires_at: string | null;
   token_used_at: string | null;
   telegram_chat_id: number | null;
+  telegram_username: string | null;
   telegram_connected_at: string | null;
   tracking_method: string | null;
   drip_step: number;
@@ -48,7 +50,8 @@ export interface GiftLead {
   drip_stopped_at: string | null;
   email_sent_at: string | null;
   reminder_sent_at: string | null;
-  attribution: Record<string, string> | null;
+  /** utm_*, fbclid…, plus phone, instagram and the bot survey (lib/gift/survey.ts). */
+  attribution: Record<string, unknown> | null;
   event_id: string | null;
   ad_consent: boolean;
   fbp: string | null;
@@ -179,10 +182,25 @@ ${button(bot, t.reminderCta, true)}
 
 // ---------- Telegram (the gift bot, GIFT_BOT_TOKEN) ----------
 
-export type InlineKeyboard = { text: string; url?: string; callback_data?: string }[][];
+export type InlineKeyboard = { text: string; url?: string; callback_data?: string; copy_text?: { text: string } }[][];
+
+/** The menu under the input field (stays until replaced). */
+export interface ReplyKeyboard {
+  keyboard: { text: string }[][];
+  resize_keyboard?: boolean;
+  is_persistent?: boolean;
+  input_field_placeholder?: string;
+}
+
+export interface TgResult {
+  ok: boolean;
+  error_code?: number;
+  description?: string;
+  result?: { message_id?: number };
+}
 
 /** Calls the gift bot's Bot API. Returns the parsed body (ok=false on failure). */
-export async function tg(method: string, payload: Record<string, unknown>): Promise<{ ok: boolean; error_code?: number; description?: string }> {
+export async function tg(method: string, payload: Record<string, unknown>): Promise<TgResult> {
   const token = process.env.GIFT_BOT_TOKEN;
   if (!token) {
     console.error('GIFT_BOT_TOKEN is not set');
@@ -203,13 +221,14 @@ export async function tg(method: string, payload: Record<string, unknown>): Prom
   }
 }
 
-export const sendBotMessage = (chatId: number, text: string, keyboard?: InlineKeyboard) =>
+/** Text message; buttons either inline (under the message) or the reply-keyboard menu. */
+export const sendBotMessage = (chatId: number, text: string, keyboard?: InlineKeyboard | ReplyKeyboard) =>
   tg('sendMessage', {
     chat_id: chatId,
     text,
     parse_mode: 'HTML',
     link_preview_options: { is_disabled: true },
-    ...(keyboard ? { reply_markup: { inline_keyboard: keyboard } } : {}),
+    ...(keyboard ? { reply_markup: Array.isArray(keyboard) ? { inline_keyboard: keyboard } : keyboard } : {}),
   });
 
 /**

@@ -1,0 +1,18 @@
+# Bot surveys of the /gift campaign: every 15 minutes the site sends the CSAT
+# and NPS questions that are due (app/api/gift/tick, lib/gift/survey.ts).
+# Vercel cron on this plan runs only once a day, hence GitHub Actions.
+# Scheduled runs may start 5–20 minutes late; that is fine for "about 2 hours".
+name: Gift bot surveys
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Send due survey questions
+        run: curl -fsS --max-time 90 https://www.hirnix.studio/api/gift/tick
