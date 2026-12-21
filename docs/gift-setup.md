@@ -13,7 +13,7 @@ Meta ads → `/gift` (form) → `/gift/thanks` → Telegram bot → 7-day nurtur
 | Components | `components/gift/` (form, thanks, sticky button, home banner, SVG art) |
 | Form API | `app/api/gift/route.ts` |
 | Bot webhook: menu, contacts, survey answers | `app/api/gift/telegram/route.ts` |
-| Bot surveys (CSAT ~2 h after the guide, NPS ~2 h later) | `lib/gift/survey.ts`, run by `app/api/gift/tick/route.ts` every 15 min from `.github/workflows/gift-tick.yml` |
+| Bot surveys (CSAT + NPS together, ~2 h after the guide; off: `GIFT_SURVEY.enabled`) | `lib/gift/survey.ts`, run by `app/api/gift/tick/route.ts` every 15 min from `.github/workflows/gift-tick.yml` |
 | Daily job: 24 h reminder email + nurture | `app/api/gift/cron/route.ts` (09:00 UTC, `vercel.json`) |
 | Unsubscribe link in emails | `app/api/gift/unsubscribe/route.ts` |
 | Database | `supabase/migrations/20261213_create_gift_leads.sql` (table `gift_leads`) |
@@ -75,7 +75,8 @@ The tracking bot (GIFT_NOTIFY_*, falling back to the site notification bot) gets
 ## Bot menu and surveys
 
 - Menu under the input field: «📘 Мій гайд», «💬 Зв’язатися» (Telegram @hirnix_studio, phone with copy button and a contact card), «🔕 Вимкнути / 🔔 Увімкнути повідомлення».
-- CSAT 1–5 about 2 h after the guide, NPS 0–10 about 2 h after CSAT; nothing between 21:00 and 9:00 Prague time, only leads connected in the last 7 days, not after /stop.
+- **Off for now** (`GIFT_SURVEY.enabled = false`, workflow disabled): turn on only when the owner says. To turn on: set `enabled: true`, deploy, `gh workflow enable gift-tick.yml`.
+- CSAT 1–5 and NPS 0–10 as two messages at the same time, about 2 h after the guide; nothing between 21:00 and 9:00 Prague time, only leads connected in the last 7 days, not after /stop.
 - CSAT 1–3 or NPS 0–6: the bot asks "what to improve?" and forwards the next text (within 24 h). NPS 9–10: a "share with a colleague" button (`utm_medium=referral&utm_campaign=gift_share`).
 - No database columns: the state is in `gift_leads.attribution.survey` (jsonb). Sheet columns «CSAT», «NPS», «Відгук».
 

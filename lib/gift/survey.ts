@@ -1,7 +1,8 @@
 /**
  * Bot surveys of the Christmas guide campaign: CSAT ("how useful was the
- * guide", 1–5) about 2 h after the guide was sent in Telegram, then NPS ("how
- * likely to recommend it", 0–10) about 2 h after that.
+ * guide", 1–5) and NPS ("how likely to recommend it", 0–10), sent together as
+ * two messages about GIFT_SURVEY.afterH hours after the guide was sent in
+ * Telegram. Switched off by GIFT_SURVEY.enabled.
  *
  * gift_leads has no columns for this, so the state lives in the jsonb
  * `attribution.survey` (the form keeps it on a repeated submit). Every write
@@ -87,20 +88,15 @@ export function isQuietHours(now: number): boolean {
   return h >= GIFT_SURVEY.quietFromHour || h < GIFT_SURVEY.quietToHour;
 }
 
-/** Which question is due for this lead now, if any. Pure: no I/O. */
+/** Questions due for this lead now (CSAT first), empty when none. Pure: no I/O. */
 export function dueSurvey(
   lead: Pick<GiftLead, 'telegram_connected_at' | 'attribution'>,
   now: number,
-): SurveyKind | null {
-  if (!lead.telegram_connected_at || isQuietHours(now)) return null;
+): SurveyKind[] {
+  if (!lead.telegram_connected_at || isQuietHours(now)) return [];
+  if (now - Date.parse(lead.telegram_connected_at) < GIFT_SURVEY.afterH * H) return [];
   const s = readSurvey(lead);
-  if (!s.csat_sent_at) {
-    return now - Date.parse(lead.telegram_connected_at) >= GIFT_SURVEY.csatAfterH * H ? 'csat' : null;
-  }
-  if (!s.nps_sent_at) {
-    return now - Date.parse(s.csat_sent_at) >= GIFT_SURVEY.npsAfterH * H ? 'nps' : null;
-  }
-  return null;
+  return (['csat', 'nps'] as const).filter((k) => !s[`${k}_sent_at`]);
 }
 
 export const surveyKeyboard = (kind: SurveyKind): InlineKeyboard => kind === 'csat'
@@ -121,8 +117,8 @@ export function feedbackCell(s: GiftSurvey): string {
 
 /** Sends every question that is due. Safe to call any number of times. */
 export async function runSurveyTick(now = Date.now()) {
-  const result = { csat: 0, nps: 0, blocked: 0, failed: 0 };
-  if (isQuietHours(now)) return result;
+  const result = { csat: 0, nps: 0, blocked: 0, failed: 0, enabled: GIFT_SURVEY.enabled };
+  if (!GIFT_SURVEY.enabled || isQuietHours(now)) return result;
 
   const db = giftDb();
   const { data: leads, error } = await db.from('gift_leads')
@@ -139,26 +135,35 @@ export async function runSurveyTick(now = Date.now()) {
   }
 
   for (const lead of leads ?? []) {
-    const kind = dueSurvey(lead, now);
-    if (!kind) continue;
-    const sentKey = kind === 'csat' ? 'csat_sent_at' : 'nps_sent_at';
-    // Claim first: only the run that marks the question as sent sends it.
-    const claimed = await updateSurvey(lead.id, (_s, fresh) =>
-      dueSurvey(fresh, now) === kind ? { [sentKey]: new Date(now).toISOString() } : null);
+    if (!dueSurvey(lead, now).length) continue;
+    // Claim first: only the run that marks the questions as sent sends them.
+    let kinds: SurveyKind[] = [];
+    const stamp = new Date(now).toISOString();
+    const claimed = await updateSurvey(lead.id, (_s, fresh) => {
+      kinds = dueSurvey(fresh, now);
+      return kinds.length ? Object.fromEntries(kinds.map((k) => [`${k}_sent_at`, stamp])) : null;
+    });
     if (!claimed) continue;
 
-    const sent = await sendBotMessage(claimed.lead.telegram_chat_id!, surveyText(kind, claimed.lead), surveyKeyboard(kind));
-    if (sent.ok) {
-      result[kind]++;
-    } else if (sent.error_code === 403) {
-      // The person blocked the bot: no more messages.
-      await db.from('gift_leads').update({ drip_stopped_at: new Date().toISOString() }).eq('id', lead.id);
-      await syncSheet(lead.id, { 'Розсилка': 'Бот заблоковано' });
-      result.blocked++;
-    } else {
-      // Temporary failure: un-claim, the next run tries again.
-      await updateSurvey(lead.id, () => ({ [sentKey]: null }));
-      result.failed++;
+    // Two messages, one after the other: CSAT, then NPS.
+    for (const kind of kinds) {
+      const sent = await sendBotMessage(claimed.lead.telegram_chat_id!, surveyText(kind, claimed.lead), surveyKeyboard(kind));
+      if (sent.ok) {
+        result[kind]++;
+        continue;
+      }
+      const rest = kinds.slice(kinds.indexOf(kind));
+      if (sent.error_code === 403) {
+        // The person blocked the bot: no more messages.
+        await db.from('gift_leads').update({ drip_stopped_at: new Date().toISOString() }).eq('id', lead.id);
+        await syncSheet(lead.id, { 'Розсилка': 'Бот заблоковано' });
+        result.blocked++;
+      } else {
+        // Temporary failure: un-claim what was not sent, the next run tries again.
+        await updateSurvey(lead.id, () => Object.fromEntries(rest.map((k) => [`${k}_sent_at`, null])));
+        result.failed++;
+      }
+      break;
     }
   }
   return result;

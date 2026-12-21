@@ -17,13 +17,14 @@ export const GIFT_PROMO_ENDS = '2027-01-31';
 export const GIFT_STUDIO_TELEGRAM = 'https://t.me/hirnix_studio';
 
 /**
- * Bot surveys (lib/gift/survey.ts): CSAT this long after the guide was sent,
- * NPS this long after the CSAT question. Nothing goes out in quiet hours
- * (Prague time); it waits for the morning.
+ * Bot surveys (lib/gift/survey.ts): CSAT and NPS go out together, as two
+ * messages, this long after the guide was sent. Nothing goes out in quiet
+ * hours (Prague time); it waits for the morning.
  */
 export const GIFT_SURVEY = {
-  csatAfterH: 2,
-  npsAfterH: 2,
+  /** Off until the owner says when and to whom to send. Nothing is sent while false. */
+  enabled: false,
+  afterH: 2,
   /** Only leads who connected Telegram within this many days get the questions. */
   windowDays: 7,
   quietFromHour: 21,
