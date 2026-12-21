@@ -75,7 +75,7 @@ The tracking bot (GIFT_NOTIFY_*, falling back to the site notification bot) gets
 ## Bot menu and surveys
 
 - Menu under the input field: «📘 Мій гайд», «💬 Зв’язатися» (Telegram @hirnix_studio, phone with copy button and a contact card), «🔕 Вимкнути / 🔔 Увімкнути повідомлення».
-- **Off for now** (`GIFT_SURVEY.enabled = false`, workflow disabled): turn on only when the owner says. To turn on: set `enabled: true`, deploy, `gh workflow enable gift-tick.yml`.
+- Switch: `GIFT_SURVEY.enabled` (`config/gift/settings.ts`). To stop sending at once: set it to `false`, deploy, and `gh workflow disable gift-tick.yml`. While off, `testLeadIds` still get the questions (owner's tests).
 - CSAT 1–5 and NPS 0–10 as two messages at the same time, about 2 h after the guide; nothing between 21:00 and 9:00 Prague time, only leads connected in the last 7 days, not after /stop.
 - CSAT 1–3 or NPS 0–6: the bot asks "what to improve?" and forwards the next text (within 24 h). NPS 9–10: a "share with a colleague" button (`utm_medium=referral&utm_campaign=gift_share`).
 - No database columns: the state is in `gift_leads.attribution.survey` (jsonb). Sheet columns «CSAT», «NPS», «Відгук».
