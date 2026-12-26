@@ -1,6 +1,6 @@
 # Christmas guide campaign (/gift): setup
 
-Meta ads → `/tg` (instant redirect) → Telegram bot: 3 questions → guide at once.
+Meta ads → `/tg` (instant redirect) → Telegram bot: 4 questions → guide at once.
 
 The site path still works: `/gift` (form) → `/gift/thanks` → the same bot.
 
@@ -8,11 +8,12 @@ The site path still works: `/gift` (form) → `/gift/thanks` → the same bot.
 
 - Ad link: `https://www.hirnix.studio/tg?utm_source=…&utm_medium=…&utm_campaign=…`. `app/tg/route.ts` saves utm_* and fbclid in `gift_clicks` and opens the bot with a short token.
 - Direct link with a label also works: `t.me/<bot>?start=<label>` (up to 31 characters); the label goes to `utm_source` in the sheet. No fbclid that way.
-- Steps (`lib/gift/register.ts`): occupation → country → phone with the "share contact" button. Name, username and chat id come from Telegram. Progress is in `gift_bot_sessions`; the lead appears in `gift_leads` (email is null) only after the last step.
+- Steps (`lib/gift/register.ts`): occupation → work setup → country → phone ("share contact" button or a typed number, checked with libphonenumber-js). Name, username and chat id come from Telegram. Progress is in `gift_bot_sessions`; the lead appears in `gift_leads` (email is null) only after the last step.
+- Only people with a @username may type the number; others must use the button. The owner sees «✅ з Telegram» / «✍️ написано вручну» in the notification and in the sheet column «Номер» (`attribution.phone_source`).
 - +7 numbers get the guide, but no lead is stored. A forwarded contact of another person is not accepted.
 - Meta gets a server `Lead` with the hashed phone and fbc. The consent text is `botConsent` in `config/gift/uk.ts`.
 - Clicks and unfinished registrations are deleted after 30 days (daily cron).
-- Apply `supabase/migrations/20261226_gift_bot_registration.sql` BEFORE deploying this code.
+- Apply `supabase/migrations/20261226_gift_bot_registration.sql` and `20261227_gift_bot_work_setup.sql` BEFORE deploying this code.
 
 ## What is where
 
@@ -86,7 +87,7 @@ The tracking bot (GIFT_NOTIFY_*, falling back to the site notification bot) gets
 
 ## Bot menu and surveys
 
-- Menu under the input field: «📘 Мій гайд», «💬 Зв’язатися» (Telegram @hirnix_studio, phone with copy button and a contact card), «🔕 Вимкнути / 🔔 Увімкнути повідомлення».
+- Menu under the input field: «📘 Мій гайд», «💬 Зв’язатися» (Telegram @hirnix_studio, phone with copy button and a contact card). Messages are turned off and on with the commands `/stop` and `/resume`.
 - Switch: `GIFT_SURVEY.enabled` (`config/gift/settings.ts`). To stop sending at once: set it to `false`, deploy, and `gh workflow disable gift-tick.yml`. While off, `testLeadIds` still get the questions (owner's tests).
 - CSAT 1–5 and NPS 0–10 as two messages at the same time, about 2 h after the guide; nothing between 21:00 and 9:00 Prague time, only leads connected in the last 7 days, not after /stop.
 - CSAT 1–3 or NPS 0–6: the bot asks "what to improve?" and forwards the next text (within 24 h). NPS 9–10: a "share with a colleague" button (`utm_medium=referral&utm_campaign=gift_share`).

@@ -39,7 +39,7 @@ export const enLegal: LegalCopy = {
           { h4: 'Registration in our Telegram bot' },
           { ul: [
             'name, username and chat ID from your Telegram profile;',
-            'the phone number you choose to share with a button, your field of work and country;',
+            'the phone number you share with a button or type in, your field of work, how you work and your country;',
             'if you came from an ad: campaign tags (UTM), the Meta click ID and browser type;',
             'your answers to surveys in the bot.',
           ] },

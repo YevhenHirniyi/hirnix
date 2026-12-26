@@ -39,7 +39,7 @@ export const csLegal: LegalCopy = {
           { h4: 'Registrace v našem telegramovém botu' },
           { ul: [
             'jméno, uživatelské jméno a ID chatu z vašeho profilu na Telegramu;',
-            'telefonní číslo, které sami sdílíte tlačítkem, obor činnosti a země;',
+            'telefonní číslo, které sami sdílíte tlačítkem nebo napíšete, obor a forma práce a země;',
             'pokud jste přišli z reklamy: značky kampaně (UTM), identifikátor kliknutí Meta a typ prohlížeče;',
             'vaše odpovědi na průzkumy v botu.',
           ] },

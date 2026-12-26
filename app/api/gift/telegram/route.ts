@@ -14,7 +14,8 @@ import {
   ensureBotSetup, feedbackCell, notifyScore, readSurvey, runSurveyTick, updateSurvey, type SurveyKind,
 } from '@/lib/gift/survey';
 import {
-  onRegisterButton, onRegisterContact, onRegisterText, startRegistration, type TgContact, type TgFrom,
+  onRegisterButton, onRegisterContact, onRegisterText, startRegistration,
+  type RegisterResult, type TgContact, type TgFrom,
 } from '@/lib/gift/register';
 
 /**
@@ -24,10 +25,10 @@ import {
  *   /start <token>  link the chat to the lead (token: one-time, GIFT_TOKEN_DAYS), send the guide + the menu
  *   /start [c_…]    main menu; unlinked chats register right here (lib/gift/register.ts),
  *                   c_… is the ad click saved by /tg
- *   contact, ro:…, rk:…  answers of that registration
+ *   contact, ro:…, rw:…, rk:…  answers of that registration
  *   /guide          the guide again               (menu button "📘 Мій гайд")
  *   /contact        Telegram + phone of the studio (menu button "💬 Зв'язатися")
- *   /stop           stop bot messages              (menu button "🔕 …"; "🔔 …" turns them back on)
+ *   /stop, /resume  bot messages off / on (commands only; no menu button)
  *   button c:<1-5>  CSAT answer, n:<0-10> NPS answer, f:skip skips "what to improve?" (lib/gift/survey.ts)
  *   button m:<key>  answer to "how do you track clients" (question off for now) → gift_leads.tracking_method
  *   any other text  the answer to "what to improve?" when one is awaited, otherwise a hint to use the menu
@@ -44,20 +45,17 @@ const H = 3_600_000;
 interface TgChat { id: number; type: string }
 interface TgUpdate {
   message?: { chat: TgChat; text?: string; contact?: TgContact; from?: TgFrom };
-  callback_query?: { id: string; data?: string; from: { id: number }; message?: { chat: TgChat; message_id: number } };
+  callback_query?: { id: string; data?: string; from: TgFrom; message?: { chat: TgChat; message_id: number } };
 }
 type Callback = NonNullable<TgUpdate['callback_query']>;
 
-const menu = (stopped: boolean): ReplyKeyboard => ({
-  keyboard: [
-    [{ text: t.menu.guide }, { text: t.menu.contact }],
-    [{ text: stopped ? t.menu.resume : t.menu.stop }],
-  ],
+const menu: ReplyKeyboard = {
+  keyboard: [[{ text: t.menu.guide }, { text: t.menu.contact }]],
   resize_keyboard: true,
   is_persistent: true,
   input_field_placeholder: t.menu.placeholder,
-});
-const menuFor = (lead: GiftLead | null) => (lead ? menu(Boolean(lead.drip_stopped_at)) : undefined);
+};
+const menuFor = (lead: GiftLead | null) => (lead ? menu : undefined);
 
 const sendGuide = (chatId: number, text: string) => sendGuideDocument(chatId, escapeHtml(text), t.openGuide);
 
@@ -74,7 +72,7 @@ async function onStart(chatId: number, payload: string, username: string | null)
 
   if (!payload) {
     if (linked) await sendBotMessage(chatId, escapeHtml(t.mainMenu(linked.first_name)), menuFor(linked));
-    else await startRegistration(chatId);
+    else await startRegistration(chatId, username);
     return;
   }
 
@@ -86,7 +84,7 @@ async function onStart(chatId: number, payload: string, username: string | null)
       await sendGuide(chatId, t.guideAgain(linked.first_name));
       await sendBotMessage(chatId, t.menuHint, menuFor(linked));
     } else {
-      await startRegistration(chatId, payload);
+      await startRegistration(chatId, username, payload);
     }
     return;
   }
@@ -121,7 +119,7 @@ async function onStart(chatId: number, payload: string, username: string | null)
   }
 
   await sendGuide(chatId, t.welcome(lead.first_name));
-  await sendBotMessage(chatId, t.menuHint, menu(false));
+  await sendBotMessage(chatId, t.menuHint, menu);
 
   await Promise.allSettled([
     // Server-only event: the visitor is in Telegram, not on the site.
@@ -141,23 +139,26 @@ async function onStart(chatId: number, payload: string, username: string | null)
   ]);
 }
 
-/** The shared phone number: registration done → the guide at once. */
+/** The shared phone number; registration done → the guide at once. */
 async function onContactShared(chatId: number, from: TgFrom, contact: TgContact) {
   const linked = await leadByChat(chatId);
   if (linked) {
     await sendBotMessage(chatId, escapeHtml(t.mainMenu(linked.first_name)), menuFor(linked));
     return;
   }
-  const res = await onRegisterContact(chatId, from, contact);
+  await onRegistered(chatId, await onRegisterContact(chatId, from, contact));
+}
+
+async function onRegistered(chatId: number, res: RegisterResult) {
   if (res.kind === 'none') return;
   await sendGuide(chatId, t.welcome(res.kind === 'registered' ? res.lead.first_name : res.name));
-  await sendBotMessage(chatId, t.menuHint, menu(false));
+  await sendBotMessage(chatId, t.menuHint, menu);
   if (res.kind === 'registered') await res.notify();
 }
 
-async function onGuide(chatId: number) {
+async function onGuide(chatId: number, username?: string) {
   const lead = await leadByChat(chatId);
-  if (!lead) return startRegistration(chatId);
+  if (!lead) return startRegistration(chatId, username);
   await sendGuide(chatId, t.guideAgain(lead.first_name));
 }
 
@@ -179,7 +180,7 @@ async function onStop(chatId: number) {
   const { data } = await giftDb().from('gift_leads').update({ drip_stopped_at: now, updated_at: now })
     .eq('telegram_chat_id', chatId).select('id, first_name, email, attribution');
   const lead = data?.[0];
-  await sendBotMessage(chatId, escapeHtml(t.stopped), lead ? menu(true) : undefined);
+  await sendBotMessage(chatId, escapeHtml(t.stopped), lead ? menu : undefined);
   if (lead) {
     await Promise.allSettled([
       syncSheet(lead.id, { 'Розсилка': 'Зупинено (/stop)' }),
@@ -188,13 +189,13 @@ async function onStop(chatId: number) {
   }
 }
 
-async function onResume(chatId: number) {
+async function onResume(chatId: number, username?: string) {
   const now = new Date().toISOString();
   const { data } = await giftDb().from('gift_leads').update({ drip_stopped_at: null, updated_at: now })
     .eq('telegram_chat_id', chatId).select('id, first_name, email, attribution');
   const lead = data?.[0];
-  if (!lead) return startRegistration(chatId);
-  await sendBotMessage(chatId, escapeHtml(t.resumed), menu(false));
+  if (!lead) return startRegistration(chatId, username);
+  await sendBotMessage(chatId, escapeHtml(t.resumed), menu);
   await Promise.allSettled([
     syncSheet(lead.id, { 'Розсилка': 'Активна' }),
     notifyOwner(`▶️ Гайд · знову увімкнув повідомлення: ${escapeHtml(lead.first_name)} · ${escapeHtml(leadContact(lead))}`),
@@ -202,9 +203,9 @@ async function onResume(chatId: number) {
 }
 
 /** Text that is not a command: the answer to "what to improve?", or a hint. */
-async function onText(chatId: number, text: string) {
+async function onText(chatId: number, from: TgFrom, text: string) {
   const lead = await leadByChat(chatId);
-  if (!lead) return onRegisterText(chatId, text);
+  if (!lead) return onRegistered(chatId, await onRegisterText(chatId, from, text));
   const s = readSurvey(lead);
   const waiting = s.awaiting && s.awaiting_at
     && Date.now() - Date.parse(s.awaiting_at) < GIFT_SURVEY.feedbackWindowH * H;
@@ -316,7 +317,7 @@ async function onTrackingAnswer(q: Callback) {
   await clearButtons(q);
   if (!lead) {
     // The chat is not linked to a lead (e.g. an old message): register.
-    await startRegistration(chatId);
+    await startRegistration(chatId, q.from.username);
     return;
   }
   await Promise.allSettled([
@@ -332,7 +333,7 @@ async function onCallback(q: Callback) {
   if (data.startsWith('n:')) return onScore(q, 'nps', Number(data.slice(2)));
   if (data === 'f:skip') return onSkipFeedback(q);
   if (data.startsWith('m:')) return onTrackingAnswer(q);
-  if (/^r[ok]:/.test(data) && q.message && await onRegisterButton(q.message.chat.id, q.message.message_id, data)) {
+  if (/^r[owk]:/.test(data) && q.message && await onRegisterButton(q.message.chat.id, q.from.username, q.message.message_id, data)) {
     await tg('answerCallbackQuery', { callback_query_id: q.id });
     return;
   }
@@ -342,7 +343,7 @@ async function onCallback(q: Callback) {
 
 // ---------- Webhook ----------
 
-/** Menu buttons send their label as text. */
+/** Menu buttons send their label as text. stop / resume: keyboards sent before these buttons were removed. */
 const MENU_ACTIONS: Record<string, string> = {
   [t.menu.guide]: '/guide',
   [t.menu.contact]: '/contact',
@@ -374,12 +375,12 @@ export async function POST(request: Request) {
       const cmd = command.toLowerCase().replace(/@.*$/, '');
       const chatId = msg.chat.id;
       if (cmd === '/start') await onStart(chatId, (rest[0] ?? '').slice(0, 64), msg.from?.username ?? null);
-      else if (cmd === '/guide') await onGuide(chatId);
+      else if (cmd === '/guide') await onGuide(chatId, msg.from?.username);
       else if (cmd === '/contact') await onContact(chatId);
       else if (cmd === '/stop') await onStop(chatId);
-      else if (cmd === '/resume') await onResume(chatId);
+      else if (cmd === '/resume') await onResume(chatId, msg.from?.username);
       else if (text.startsWith('/')) await sendBotMessage(chatId, escapeHtml(t.unknown), menuFor(await leadByChat(chatId)));
-      else await onText(chatId, text);
+      else await onText(chatId, msg.from ?? { id: chatId }, text);
     } else if (update.callback_query) {
       await onCallback(update.callback_query);
     }

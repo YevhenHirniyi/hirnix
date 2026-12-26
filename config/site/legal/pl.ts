@@ -39,7 +39,7 @@ export const plLegal: LegalCopy = {
           { h4: 'Rejestracja w naszym bocie na Telegramie' },
           { ul: [
             'imię, nazwa użytkownika i identyfikator czatu z Twojego profilu na Telegramie;',
-            'numer telefonu, który sam(a) udostępniasz przyciskiem, branża i kraj;',
+            'numer telefonu, który sam(a) udostępniasz przyciskiem lub wpisujesz, branża, forma pracy i kraj;',
             'jeśli trafiłeś(-aś) do nas z reklamy: znaczniki kampanii (UTM), identyfikator kliknięcia Meta i typ przeglądarki;',
             'Twoje odpowiedzi na ankiety w bocie.',
           ] },

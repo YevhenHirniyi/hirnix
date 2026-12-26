@@ -39,7 +39,7 @@ export const deLegal: LegalCopy = {
           { h4: 'Registrierung in unserem Telegram-Bot' },
           { ul: [
             'Name, Benutzername und Chat-ID aus Ihrem Telegram-Profil;',
-            'die Telefonnummer, die Sie selbst per Schaltfläche teilen, Ihr Tätigkeitsbereich und Ihr Land;',
+            'die Telefonnummer, die Sie selbst per Schaltfläche teilen oder eingeben, Ihr Tätigkeitsbereich, Ihre Arbeitsform und Ihr Land;',
             'wenn Sie über eine Anzeige kommen: Kampagnen-Tags (UTM), die Meta-Klick-ID und der Browsertyp;',
             'Ihre Antworten auf Umfragen im Bot.',
           ] },
