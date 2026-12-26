@@ -189,7 +189,7 @@ export async function POST(request: Request) {
   after(async () => {
     const tasks: Promise<unknown>[] = [];
     if (!emailRecentlySent) {
-      tasks.push(sendGuideEmail(saved, giftUk.email).then((ok) => ok
+      tasks.push(sendGuideEmail({ ...saved, email: email! }, giftUk.email).then((ok) => ok
         ? db.from('gift_leads').update({ email_sent_at: new Date().toISOString() }).eq('id', saved.id)
         : null));
     }
@@ -203,7 +203,7 @@ export async function POST(request: Request) {
     tasks.push(syncSheet(saved.id, {
       'Дата': pragueTime(saved.created_at),
       "Ім'я": saved.first_name,
-      'Email': saved.email,
+      'Email': email!,
       // Leading apostrophe: the sheet keeps "+420…" as text, not a number.
       'Телефон': `'${phone}`,
       'Instagram': instagram!,

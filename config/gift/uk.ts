@@ -9,6 +9,9 @@
 
 import type { GiftClientCount, GiftCountry, GiftOccupation, GiftTrackingMethod, GiftWorkSetup } from './settings';
 
+const botConsent =
+  'Відповідаючи, ви погоджуєтесь отримати гайд і кілька корисних повідомлень від Hirnix у Telegram, а також на передачу зашифрованого номера в Meta для оцінки реклами. Вимкнути повідомлення можна будь-коли.';
+
 export const giftUk = {
   meta: {
     title: 'Різдвяний набір майстра — безкоштовний план на 2027',
@@ -214,11 +217,26 @@ export const giftUk = {
       (hasDrip
         ? '\n\nНаступні дні надсилатимемо по одній короткій пораді з гайду — не частіше разу на день. Вимкнути — кнопка в меню внизу.'
         : ''),
-    noToken:
-      'Щоб отримати «Різдвяний набір майстра», заповніть коротку форму на сайті — це 30 секунд. Потім поверніться сюди за кнопкою зі сторінки подяки.',
-    tokenInvalid:
-      'Посилання вже використане або застаріло. Заповніть форму на сайті ще раз — і отримаєте нове.',
-    openForm: 'Заповнити форму',
+
+    /** Registration in the bot (lib/gift/register.ts). Labels of the options come from `form`. */
+    register: {
+      intro: (privacyUrl: string) =>
+        `Вітаємо! 🎄 Це «Різдвяний набір майстра» від Hirnix — безкоштовний план, як зробити, щоб клієнти поверталися у 2027.\n\n<b>Три швидкі відповіді — і гайд одразу тут.</b>\n\n<i>${botConsent} <a href="${privacyUrl}">Політика конфіденційності</a></i>`,
+      /** Stored on the lead (consent_text): must be the wording shown in `intro`. */
+      consent: botConsent,
+      askOccupation: '1/3 · <b>Чим ви займаєтесь?</b>',
+      askOccupationOther: 'Напишіть коротко, що саме ви робите. Наприклад: депіляція',
+      askCountry: '2/3 · <b>Де ви працюєте?</b>',
+      countryButtons: { cz: '🇨🇿 Чехія', pl: '🇵🇱 Польща' } satisfies Record<GiftCountry, string>,
+      askPhone: '3/3 · <b>Залиште номер телефону</b>\n\nНатисніть кнопку внизу 👇 Telegram додасть номер сам, вводити нічого не треба.',
+      shareContact: '📱 Поділитися контактом',
+      phonePlaceholder: 'Натисніть кнопку нижче',
+      notOwnContact: 'Це чужий контакт. Натисніть «📱 Поділитися контактом» внизу, щоб надіслати свій номер.',
+      failed: 'Щось пішло не так на нашому боці. Спробуйте ще раз за хвилину.',
+      /** Telegram profiles always have a name; just in case. */
+      fallbackName: 'майстре',
+    },
+
     staleButton: 'Ця кнопка вже не діє',
     stopped: 'Готово, більше не надсилатимемо повідомлень. Гайд лишається вашим.\n\nУвімкнути знову — кнопка в меню внизу.',
     resumed: 'Повідомлення знову увімкнені 🔔',

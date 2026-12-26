@@ -4,22 +4,27 @@ import contacts from '@/config/contacts';
 import { giftUk } from '@/config/gift/uk';
 import { GIFT_DRIP } from '@/config/gift/drip';
 import {
-  GIFT_PATH, GIFT_STUDIO_TELEGRAM, GIFT_SURVEY, TRACKING_METHODS, type GiftTrackingMethod,
+  GIFT_BOT_LINK_PATH, GIFT_PATH, GIFT_STUDIO_TELEGRAM, GIFT_SURVEY, TRACKING_METHODS, type GiftTrackingMethod,
 } from '@/config/gift/settings';
 import {
-  escapeHtml, giftDb, notifyOwner, pragueTime, sendBotMessage, sendGuideDocument, sendMetaEvent, SHEET_STATUS, syncSheet, tg,
+  escapeHtml, giftDb, leadContact, notifyOwner, pragueTime, sendBotMessage, sendGuideDocument, sendMetaEvent, SHEET_STATUS, syncSheet, tg,
   type GiftLead, type ReplyKeyboard,
 } from '@/lib/gift/server';
 import {
   ensureBotSetup, feedbackCell, notifyScore, readSurvey, runSurveyTick, updateSurvey, type SurveyKind,
 } from '@/lib/gift/survey';
+import {
+  onRegisterButton, onRegisterContact, onRegisterText, startRegistration, type TgContact, type TgFrom,
+} from '@/lib/gift/register';
 
 /**
  * POST /api/gift/telegram — webhook of the gift bot (GIFT_BOT_TOKEN).
  * Register it once with secret_token = GIFT_BOT_WEBHOOK_SECRET (docs/gift-setup.md).
  *
  *   /start <token>  link the chat to the lead (token: one-time, GIFT_TOKEN_DAYS), send the guide + the menu
- *   /start          main menu (unlinked chats: back to the form)
+ *   /start [c_…]    main menu; unlinked chats register right here (lib/gift/register.ts),
+ *                   c_… is the ad click saved by /tg
+ *   contact, ro:…, rk:…  answers of that registration
  *   /guide          the guide again               (menu button "📘 Мій гайд")
  *   /contact        Telegram + phone of the studio (menu button "💬 Зв'язатися")
  *   /stop           stop bot messages              (menu button "🔕 …"; "🔔 …" turns them back on)
@@ -31,15 +36,14 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
 const t = giftUk.bot;
-const formUrl = `${SITE.url}${GIFT_PATH}?utm_source=telegram&utm_medium=bot`;
 const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(
-  `${SITE.url}${GIFT_PATH}?utm_source=telegram&utm_medium=referral&utm_campaign=gift_share`,
+  `${SITE.url}${GIFT_BOT_LINK_PATH}?utm_source=telegram&utm_medium=referral&utm_campaign=gift_share`,
 )}&text=${encodeURIComponent(t.share.message)}`;
 const H = 3_600_000;
 
 interface TgChat { id: number; type: string }
 interface TgUpdate {
-  message?: { chat: TgChat; text?: string; from?: { username?: string } };
+  message?: { chat: TgChat; text?: string; contact?: TgContact; from?: TgFrom };
   callback_query?: { id: string; data?: string; from: { id: number }; message?: { chat: TgChat; message_id: number } };
 }
 type Callback = NonNullable<TgUpdate['callback_query']>;
@@ -56,7 +60,6 @@ const menu = (stopped: boolean): ReplyKeyboard => ({
 const menuFor = (lead: GiftLead | null) => (lead ? menu(Boolean(lead.drip_stopped_at)) : undefined);
 
 const sendGuide = (chatId: number, text: string) => sendGuideDocument(chatId, escapeHtml(text), t.openGuide);
-const sendNoToken = (chatId: number) => sendBotMessage(chatId, escapeHtml(t.noToken), [[{ text: t.openForm, url: formUrl }]]);
 
 async function leadByChat(chatId: number): Promise<GiftLead | null> {
   const { data } = await giftDb().from('gift_leads').select('*').eq('telegram_chat_id', chatId).maybeSingle<GiftLead>();
@@ -71,19 +74,19 @@ async function onStart(chatId: number, payload: string, username: string | null)
 
   if (!payload) {
     if (linked) await sendBotMessage(chatId, escapeHtml(t.mainMenu(linked.first_name)), menuFor(linked));
-    else await sendNoToken(chatId);
+    else await startRegistration(chatId);
     return;
   }
 
   const { data: lead } = await db.from('gift_leads').select('*').eq('start_token', payload).maybeSingle<GiftLead>();
   const expired = !lead?.token_expires_at || Date.parse(lead.token_expires_at) < Date.now();
   if (!lead || lead.token_used_at || expired) {
-    // Same person tapping the link again: not an error for them.
-    if (lead && lead.telegram_chat_id === chatId) {
-      await sendGuide(chatId, t.guideAgain(lead.first_name));
-      await sendBotMessage(chatId, t.menuHint, menuFor(lead));
+    // An ad click, a used or an expired link. Who already has the guide gets it again, others register here.
+    if (linked) {
+      await sendGuide(chatId, t.guideAgain(linked.first_name));
+      await sendBotMessage(chatId, t.menuHint, menuFor(linked));
     } else {
-      await sendBotMessage(chatId, escapeHtml(t.tokenInvalid), [[{ text: t.openForm, url: formUrl }]]);
+      await startRegistration(chatId, payload);
     }
     return;
   }
@@ -109,8 +112,11 @@ async function onStart(chatId: number, payload: string, username: string | null)
     .eq('id', lead.id).is('token_used_at', null)
     .select('id');
   if (error || !updated?.length) {
-    if (error) console.error('Gift bot connect error:', error.message);
-    await sendBotMessage(chatId, escapeHtml(t.tokenInvalid), [[{ text: t.openForm, url: formUrl }]]);
+    // No rows: a parallel tap has just connected this lead and sent the guide.
+    if (error) {
+      console.error('Gift bot connect error:', error.message);
+      await sendBotMessage(chatId, escapeHtml(t.register.failed));
+    }
     return;
   }
 
@@ -125,7 +131,7 @@ async function onStart(chatId: number, payload: string, username: string | null)
           sourceUrl: `${SITE.url}${GIFT_PATH}`, userAgent: lead.user_agent, fbp: lead.fbp, fbc: lead.fbc,
         })
       : Promise.resolve(),
-    notifyOwner(`🤖 Гайд · підключив Telegram: ${escapeHtml(lead.first_name)} · ${escapeHtml(lead.email)}${username ? ` · @${escapeHtml(username)}` : ''}`),
+    notifyOwner(`🤖 Гайд · підключив Telegram: ${escapeHtml(lead.first_name)} · ${escapeHtml(leadContact(lead))}${username ? ` · @${escapeHtml(username)}` : ''}`),
     syncSheet(lead.id, {
       'Статус': SHEET_STATUS.telegram_connected,
       'Telegram': username ? `@${username}` : String(chatId),
@@ -135,9 +141,23 @@ async function onStart(chatId: number, payload: string, username: string | null)
   ]);
 }
 
+/** The shared phone number: registration done → the guide at once. */
+async function onContactShared(chatId: number, from: TgFrom, contact: TgContact) {
+  const linked = await leadByChat(chatId);
+  if (linked) {
+    await sendBotMessage(chatId, escapeHtml(t.mainMenu(linked.first_name)), menuFor(linked));
+    return;
+  }
+  const res = await onRegisterContact(chatId, from, contact);
+  if (res.kind === 'none') return;
+  await sendGuide(chatId, t.welcome(res.kind === 'registered' ? res.lead.first_name : res.name));
+  await sendBotMessage(chatId, t.menuHint, menu(false));
+  if (res.kind === 'registered') await res.notify();
+}
+
 async function onGuide(chatId: number) {
   const lead = await leadByChat(chatId);
-  if (!lead) return sendNoToken(chatId);
+  if (!lead) return startRegistration(chatId);
   await sendGuide(chatId, t.guideAgain(lead.first_name));
 }
 
@@ -157,13 +177,13 @@ async function onContact(chatId: number) {
 async function onStop(chatId: number) {
   const now = new Date().toISOString();
   const { data } = await giftDb().from('gift_leads').update({ drip_stopped_at: now, updated_at: now })
-    .eq('telegram_chat_id', chatId).select('id, first_name, email');
+    .eq('telegram_chat_id', chatId).select('id, first_name, email, attribution');
   const lead = data?.[0];
   await sendBotMessage(chatId, escapeHtml(t.stopped), lead ? menu(true) : undefined);
   if (lead) {
     await Promise.allSettled([
       syncSheet(lead.id, { 'Розсилка': 'Зупинено (/stop)' }),
-      notifyOwner(`⏸ Гайд · /stop: ${escapeHtml(lead.first_name)} · ${escapeHtml(lead.email)}`),
+      notifyOwner(`⏸ Гайд · /stop: ${escapeHtml(lead.first_name)} · ${escapeHtml(leadContact(lead))}`),
     ]);
   }
 }
@@ -171,23 +191,24 @@ async function onStop(chatId: number) {
 async function onResume(chatId: number) {
   const now = new Date().toISOString();
   const { data } = await giftDb().from('gift_leads').update({ drip_stopped_at: null, updated_at: now })
-    .eq('telegram_chat_id', chatId).select('id, first_name, email');
+    .eq('telegram_chat_id', chatId).select('id, first_name, email, attribution');
   const lead = data?.[0];
-  if (!lead) return sendNoToken(chatId);
+  if (!lead) return startRegistration(chatId);
   await sendBotMessage(chatId, escapeHtml(t.resumed), menu(false));
   await Promise.allSettled([
     syncSheet(lead.id, { 'Розсилка': 'Активна' }),
-    notifyOwner(`▶️ Гайд · знову увімкнув повідомлення: ${escapeHtml(lead.first_name)} · ${escapeHtml(lead.email)}`),
+    notifyOwner(`▶️ Гайд · знову увімкнув повідомлення: ${escapeHtml(lead.first_name)} · ${escapeHtml(leadContact(lead))}`),
   ]);
 }
 
 /** Text that is not a command: the answer to "what to improve?", or a hint. */
 async function onText(chatId: number, text: string) {
   const lead = await leadByChat(chatId);
-  const s = lead ? readSurvey(lead) : {};
-  const waiting = lead && s.awaiting && s.awaiting_at
+  if (!lead) return onRegisterText(chatId, text);
+  const s = readSurvey(lead);
+  const waiting = s.awaiting && s.awaiting_at
     && Date.now() - Date.parse(s.awaiting_at) < GIFT_SURVEY.feedbackWindowH * H;
-  if (!lead || !waiting) {
+  if (!waiting) {
     await sendBotMessage(chatId, escapeHtml(t.unknown), menuFor(lead));
     return;
   }
@@ -207,7 +228,7 @@ async function onText(chatId: number, text: string) {
   await sendBotMessage(chatId, escapeHtml(t.feedbackThanks), menuFor(saved.lead));
   await Promise.allSettled([
     syncSheet(lead.id, { 'Відгук': feedbackCell(readSurvey(saved.lead)) }),
-    notifyOwner(`💬 Відгук (${score}) · ${escapeHtml(lead.first_name)} · ${escapeHtml(lead.email)}\n\n${escapeHtml(answer)}`),
+    notifyOwner(`💬 Відгук (${score}) · ${escapeHtml(lead.first_name)} · ${escapeHtml(leadContact(lead))}\n\n${escapeHtml(answer)}`),
   ]);
 }
 
@@ -294,8 +315,8 @@ async function onTrackingAnswer(q: Callback) {
   const lead = data?.[0];
   await clearButtons(q);
   if (!lead) {
-    // The chat is not linked to a lead (e.g. an old message): back to the form.
-    await sendNoToken(chatId);
+    // The chat is not linked to a lead (e.g. an old message): register.
+    await startRegistration(chatId);
     return;
   }
   await Promise.allSettled([
@@ -311,6 +332,10 @@ async function onCallback(q: Callback) {
   if (data.startsWith('n:')) return onScore(q, 'nps', Number(data.slice(2)));
   if (data === 'f:skip') return onSkipFeedback(q);
   if (data.startsWith('m:')) return onTrackingAnswer(q);
+  if (/^r[ok]:/.test(data) && q.message && await onRegisterButton(q.message.chat.id, q.message.message_id, data)) {
+    await tg('answerCallbackQuery', { callback_query_id: q.id });
+    return;
+  }
   await tg('answerCallbackQuery', { callback_query_id: q.id, text: t.staleButton });
   await clearButtons(q);
 }
@@ -341,7 +366,9 @@ export async function POST(request: Request) {
   // Always answer 200: Telegram retries failed updates, which would repeat messages.
   try {
     const msg = update.message;
-    if (msg?.chat.type === 'private' && msg.text) {
+    if (msg?.chat.type === 'private' && msg.contact && msg.from) {
+      await onContactShared(msg.chat.id, msg.from, msg.contact);
+    } else if (msg?.chat.type === 'private' && msg.text) {
       const text = msg.text.trim();
       const [command, ...rest] = (MENU_ACTIONS[text] ?? text).split(/\s+/);
       const cmd = command.toLowerCase().replace(/@.*$/, '');

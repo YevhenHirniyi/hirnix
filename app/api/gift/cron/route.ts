@@ -8,6 +8,7 @@ import { giftDb, sendBotMessage, sendReminderEmail, syncSheet, type GiftLead } f
  *     form (while their token is still valid). Never a second one.
  *  2. The next nurture message (config/gift/drip.ts) to connected leads —
  *     at most one a day; /stop, unsubscribe or a blocked bot end it.
+ *  3. Cleanup: ad clicks and bot registrations left unfinished for 30 days.
  */
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -31,6 +32,7 @@ export async function GET(request: Request) {
     .select('*')
     .eq('status', 'new')
     .is('telegram_chat_id', null)
+    .not('email', 'is', null)
     .is('token_used_at', null)
     .is('reminder_sent_at', null)
     .lte('created_at', new Date(now - 24 * 3_600_000).toISOString())
@@ -44,7 +46,7 @@ export async function GET(request: Request) {
       .update({ reminder_sent_at: new Date().toISOString() })
       .eq('id', lead.id).is('reminder_sent_at', null).select('id');
     if (!claimed?.length) continue;
-    if (await sendReminderEmail(lead, giftUk.email)) {
+    if (await sendReminderEmail({ ...lead, email: lead.email! }, giftUk.email)) {
       result.reminders++;
       await syncSheet(lead.id, { 'Розсилка': 'Нагадування на email надіслано' });
     }
@@ -83,6 +85,13 @@ export async function GET(request: Request) {
       }
     }
   }
+
+  // 3. Cleanup
+  const old = new Date(now - 30 * 24 * 3_600_000).toISOString();
+  for (const { error } of await Promise.all([
+    db.from('gift_clicks').delete().lt('created_at', old),
+    db.from('gift_bot_sessions').delete().lt('updated_at', old).neq('step', 'blocked'),
+  ])) if (error) console.error('Gift cron cleanup error:', error.message);
 
   return Response.json({ ok: true, ...result });
 }

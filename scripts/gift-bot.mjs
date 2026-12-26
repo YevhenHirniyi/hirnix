@@ -51,10 +51,10 @@ async function setup() {
   await api('setMyDescription', {
     description:
       '«Різдвяний набір майстра» від Hirnix — покроковий план, як зробити, щоб клієнти поверталися у 2027.\n\n' +
-      'Щоб отримати гайд, заповніть коротку форму на hirnix.studio/gift і поверніться сюди за кнопкою «Відкрити в Telegram».',
+      'Натисніть «Почати», дайте три швидкі відповіді — і гайд одразу прийде сюди.',
   });
   await api('setMyShortDescription', {
-    short_description: 'Різдвяний набір майстра від Hirnix: план повернення клієнтів на 2027. hirnix.studio/gift',
+    short_description: 'Різдвяний набір майстра від Hirnix: план повернення клієнтів на 2027. hirnix.studio',
   });
   console.log('Commands and descriptions set.');
   if (process.env.GIFT_BOT_USERNAME?.replace(/^@/, '') !== me.username) {

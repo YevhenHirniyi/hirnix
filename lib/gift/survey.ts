@@ -16,7 +16,7 @@
 import { GIFT_SURVEY } from '@/config/gift/settings';
 import { giftUk } from '@/config/gift/uk';
 import {
-  escapeHtml, giftDb, notifyOwner, sendBotMessage, syncSheet, tg, type GiftLead, type InlineKeyboard,
+  escapeHtml, giftDb, leadContact, notifyOwner, sendBotMessage, syncSheet, tg, type GiftLead, type InlineKeyboard,
 } from '@/lib/gift/server';
 
 export type SurveyKind = 'csat' | 'nps';
@@ -187,5 +187,5 @@ export async function ensureBotSetup() {
 
 export function notifyScore(lead: GiftLead, kind: SurveyKind, score: number) {
   const label = kind === 'csat' ? `⭐ CSAT ${score}/5` : `📣 NPS ${score}/10`;
-  return notifyOwner(`${label} · ${escapeHtml(lead.first_name)} · ${escapeHtml(lead.email)}`);
+  return notifyOwner(`${label} · ${escapeHtml(lead.first_name)} · ${escapeHtml(leadContact(lead))}`);
 }

@@ -6,6 +6,8 @@
 
 export const GIFT_PATH = '/gift';
 export const GIFT_THANKS_PATH = '/gift/thanks';
+/** Link for ads: redirects to the bot and keeps utm_* / fbclid (app/tg/route.ts). */
+export const GIFT_BOT_LINK_PATH = '/tg';
 
 /** The guide PDF in public/ (GIFT_GUIDE_URL overrides it). The bot sends it as a file. */
 export const GIFT_GUIDE_FILE = '/guides/hirnix-christmas-gift.pdf';

@@ -36,7 +36,7 @@ export const ROUTES = {
   demo: { id: 'P09', path: '/demo', live: true, updated: '2026-12-13' },
   conditions: { id: 'P10', path: '/conditions', live: true, updated: '2026-11-30' },
   contact: { id: 'P11', path: '/contact', live: true, updated: '2026-11-30' },
-  privacy: { id: 'L01', path: '/privacy', live: true, updated: '2026-12-05' },
+  privacy: { id: 'L01', path: '/privacy', live: true, updated: '2026-12-26' },
   cookies: { id: 'L02', path: '/cookies', live: true, updated: '2026-11-30' },
   gdpr: { id: 'L03', path: '/gdpr', live: true, updated: '2026-12-05' },
   terms: { id: 'L04', path: '/terms', live: true, updated: '2026-12-05' },

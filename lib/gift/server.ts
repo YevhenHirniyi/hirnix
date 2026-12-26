@@ -29,7 +29,8 @@ export interface GiftLead {
   id: string;
   created_at: string;
   updated_at: string;
-  email: string;
+  /** Null for leads who registered in the bot (lib/gift/register.ts). */
+  email: string | null;
   first_name: string;
   country: string;
   occupation: string;
@@ -63,6 +64,10 @@ export interface GiftLead {
 
 /** Unpredictable one-time token for t.me/<bot>?start=… (allowed chars: A-Z a-z 0-9 _ -). */
 export const newStartToken = () => randomBytes(24).toString('base64url');
+
+/** Token of an ad click (gift_clicks); the prefix and length tell it from a form token. */
+export const newClickToken = () => `c_${randomBytes(16).toString('base64url')}`;
+export const isClickToken = (s: string) => /^c_[\w-]{22}$/.test(s);
 
 export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
 
@@ -154,7 +159,7 @@ function layout(preheader: string, inner: string, t: GiftCopy['email'], unsubscr
 }
 
 /** Email with the guide and the "same in Telegram" button. */
-export function sendGuideEmail(lead: Pick<GiftLead, 'id' | 'email' | 'first_name' | 'start_token'>, t: GiftCopy['email']) {
+export function sendGuideEmail(lead: Pick<GiftLead, 'id' | 'first_name' | 'start_token'> & { email: string }, t: GiftCopy['email']) {
   const unsub = unsubscribeUrl(lead.id);
   const guide = guideUrl();
   const bot = botUrl(lead.start_token);
@@ -168,7 +173,7 @@ ${bot ? `<p style="margin:20px 0 12px">${esc(t.telegramLead)}</p>${button(bot, t
 }
 
 /** The single reminder for leads who did not open the bot within 24 hours. */
-export function sendReminderEmail(lead: Pick<GiftLead, 'id' | 'email' | 'first_name' | 'start_token'>, t: GiftCopy['email']) {
+export function sendReminderEmail(lead: Pick<GiftLead, 'id' | 'first_name' | 'start_token'> & { email: string }, t: GiftCopy['email']) {
   const unsub = unsubscribeUrl(lead.id);
   const bot = botUrl(lead.start_token);
   if (!bot) return Promise.resolve(false);
@@ -186,7 +191,7 @@ export type InlineKeyboard = { text: string; url?: string; callback_data?: strin
 
 /** The menu under the input field (stays until replaced). */
 export interface ReplyKeyboard {
-  keyboard: { text: string }[][];
+  keyboard: { text: string; request_contact?: boolean }[][];
   resize_keyboard?: boolean;
   is_persistent?: boolean;
   input_field_placeholder?: string;
@@ -301,6 +306,10 @@ export async function syncSheet(id: string, fields: Record<string, string | numb
   }
 }
 
+/** Email of a form lead, phone of a bot lead: identifies the lead in owner notes. */
+export const leadContact = (lead: Pick<GiftLead, 'email' | 'attribution'>) =>
+  lead.email ?? (typeof lead.attribution?.phone === 'string' ? lead.attribution.phone : '—');
+
 export const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // ---------- Meta Conversions API ----------
@@ -309,7 +318,9 @@ interface MetaEvent {
   name: string;
   eventId: string;
   sourceUrl: string;
-  email: string;
+  email?: string | null;
+  phone?: string | null;
+  externalId?: string;
   country?: string;
   ip?: string | null;
   userAgent?: string | null;
@@ -318,13 +329,16 @@ interface MetaEvent {
 }
 
 /**
- * Sends one server event. Only for leads who accepted cookies (ad_consent):
- * the email goes as a SHA-256 hash, never in plain text.
+ * Sends one server event. Only for leads with ad_consent:
+ * the email and phone go as SHA-256 hashes, never in plain text.
  */
 export async function sendMetaEvent(e: MetaEvent): Promise<void> {
   const token = process.env.META_CAPI_TOKEN;
   if (!token) return;
-  const userData: Record<string, unknown> = { em: [sha256(e.email.trim().toLowerCase())] };
+  const userData: Record<string, unknown> = {};
+  if (e.email) userData.em = [sha256(e.email.trim().toLowerCase())];
+  if (e.phone) userData.ph = [sha256(e.phone.replace(/\D/g, ''))];
+  if (e.externalId) userData.external_id = [sha256(e.externalId)];
   if (e.country) userData.country = [sha256(e.country.toLowerCase())];
   if (e.ip) userData.client_ip_address = e.ip;
   if (e.userAgent) userData.client_user_agent = e.userAgent;
@@ -339,8 +353,8 @@ export async function sendMetaEvent(e: MetaEvent): Promise<void> {
           event_name: e.name,
           event_time: Math.floor(Date.now() / 1000),
           event_id: e.eventId,
-          action_source: 'website',
-          event_source_url: e.sourceUrl,
+          // 'website' requires a user agent; a chat opened without /tg has none.
+          ...(e.userAgent ? { action_source: 'website', event_source_url: e.sourceUrl } : { action_source: 'chat' }),
           user_data: userData,
         }],
         ...(process.env.META_TEST_EVENT_CODE ? { test_event_code: process.env.META_TEST_EVENT_CODE } : {}),

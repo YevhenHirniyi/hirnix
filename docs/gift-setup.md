@@ -1,6 +1,18 @@
 # Christmas guide campaign (/gift): setup
 
-Meta ads → `/gift` (form) → `/gift/thanks` → Telegram bot → 7-day nurture sequence.
+Meta ads → `/tg` (instant redirect) → Telegram bot: 3 questions → guide at once.
+
+The site path still works: `/gift` (form) → `/gift/thanks` → the same bot.
+
+## Registration in the bot
+
+- Ad link: `https://www.hirnix.studio/tg?utm_source=…&utm_medium=…&utm_campaign=…`. `app/tg/route.ts` saves utm_* and fbclid in `gift_clicks` and opens the bot with a short token.
+- Direct link with a label also works: `t.me/<bot>?start=<label>` (up to 31 characters); the label goes to `utm_source` in the sheet. No fbclid that way.
+- Steps (`lib/gift/register.ts`): occupation → country → phone with the "share contact" button. Name, username and chat id come from Telegram. Progress is in `gift_bot_sessions`; the lead appears in `gift_leads` (email is null) only after the last step.
+- +7 numbers get the guide, but no lead is stored. A forwarded contact of another person is not accepted.
+- Meta gets a server `Lead` with the hashed phone and fbc. The consent text is `botConsent` in `config/gift/uk.ts`.
+- Clicks and unfinished registrations are deleted after 30 days (daily cron).
+- Apply `supabase/migrations/20261226_gift_bot_registration.sql` BEFORE deploying this code.
 
 ## What is where
 
@@ -83,7 +95,7 @@ The tracking bot (GIFT_NOTIFY_*, falling back to the site notification bot) gets
 ## Rules built in
 
 - Token: 24 random bytes, works once (`token_used_at`), expires after 7 days.
-- `/start` without a token: a linked chat gets the guide again (and resumes after `/stop`); others are sent back to the form.
+- `/start` without a token: a linked chat gets the main menu; others register in the bot.
 - Reminder email: one only, 24–48 h after the form (daily cron), only while the token is valid.
 - Nurture: at most one message a day; `/stop`, unsubscribe or a blocked bot stops it.
 - Meta: Pixel and Conversions API only after cookie consent; email sent only as SHA-256.
