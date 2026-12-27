@@ -171,6 +171,7 @@ export const enLegal: LegalCopy = {
         ['Necessary', 'hx-consent (localStorage)', 'Hirnix', 'until you change your choice or clear browser data', 'Remembers whether you consented to analytics and advertising cookies.'],
         ['Necessary', 'hx-lang-hint (localStorage)', 'Hirnix', 'until you clear browser data', 'Remembers that you closed the hint about another language version or picked a language yourself.'],
         ['Necessary', 'hx-cc', 'Hirnix', '1 day', 'Country code detected from your IP address, to show prices in your currency.'],
+        ['Necessary', 'hx-try', 'Hirnix', '1 day', 'When you open the trial form from our Telegram bot: fills in the details you already gave the bot.'],
         ['Statistics', '— (no cookies)', 'Vercel Web Analytics', 'not stored in the browser', 'Counts page views anonymously. Recognises a visitor only within one day using a hash, without cookies.'],
         ['Statistics', '— (no cookies)', 'Vercel Speed Insights', 'not stored in the browser', 'Measures page loading speed.'],
         ['Behaviour analysis', 'Plerdy cookies and localStorage', 'Plerdy', 'per Plerdy’s rules, up to 1 year', 'Records clicks, scrolling and movement on the page so we can see what is unclear. Only with consent.'],

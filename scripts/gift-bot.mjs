@@ -46,6 +46,8 @@ async function setup() {
       // Same list as giftUk.bot.commands (the server also sets it on /api/gift/tick).
       { command: 'start', description: 'Головне меню' },
       { command: 'guide', description: 'Отримати гайд ще раз' },
+      { command: 'about', description: 'Про Hirnix' },
+      { command: 'try', description: 'Спробувати безкоштовно' },
       { command: 'contact', description: 'Зв’язатися з нами' },
       { command: 'stop', description: 'Вимкнути повідомлення' },
     ],

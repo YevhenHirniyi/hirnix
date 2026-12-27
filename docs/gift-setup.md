@@ -95,6 +95,8 @@ The tracking bot (GIFT_NOTIFY_*, falling back to the site notification bot) gets
 
 ## Bot menu and surveys
 
+- «✨ Про Hirnix»: the home-page video (`HERO_VIDEOS.uk`) with a short text (`bot.about`).
+- «🚀 Спробувати безкоштовно»: opens `/try` inside Telegram, the trial form of /demo filled in from the lead (`lib/gift/trial.ts`: signed lead id → `hx-try` cookie). The application goes the usual way (`/api/contact`, page label «Telegram-бот гайду»); `/stats` counts opened and sent forms.
 - Menu under the input field: «📘 Мій гайд», «💬 Зв’язатися» (Telegram @hirnix_studio, phone with copy button and a contact card). Messages are turned off and on with the commands `/stop` and `/resume`.
 - Switch: `GIFT_SURVEY.enabled` (`config/gift/settings.ts`). To stop sending at once: set it to `false`, deploy, and `gh workflow disable gift-tick.yml`. While off, `testLeadIds` still get the questions (owner's tests).
 - CSAT 1–5 and NPS 0–10 as two messages at the same time, about 2 h after the guide; nothing between 21:00 and 9:00 Prague time, only leads connected in the last 7 days, not after /stop.

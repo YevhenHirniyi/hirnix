@@ -1,7 +1,10 @@
+import { after } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { ROUTES } from '@/config/site/routes';
 import { common } from '@/config/site/uk/common';
 import { isBlockedEmail, isBlockedPhone } from '@/lib/blocked-contacts';
+import { logBotEvent } from '@/lib/gift/stats';
+import { leadFromCookie } from '@/lib/gift/trial';
 import { isDuration, isPersonName, isTitle, normalizeInstagram, parsePrice } from '@/lib/trial-rules';
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -258,6 +261,7 @@ export async function POST(request: Request) {
     const sourceLabel: Record<string, string> = {
       'saas-uk': 'Лендинг CRM · UA',
       'saas-en': 'Лендинг CRM · EN',
+      'gift-bot': 'Telegram-бот гайду',
     };
     // Page ids from the route map ('P11') → readable page name.
     for (const [key, route] of Object.entries(ROUTES)) {
@@ -304,6 +308,12 @@ export async function POST(request: Request) {
 
   if (!savedToDb && !sentToSheets && !sentToTelegram) {
     return Response.json({ error: 'Lead not delivered' }, { status: 500 });
+  }
+
+  // Trial form opened from the gift bot: count it in the bot's /stats.
+  if (lead.intent === 'trial' && lead.source === 'gift-bot') {
+    const botLead = await leadFromCookie();
+    if (botLead?.telegram_chat_id) after(() => logBotEvent(botLead.telegram_chat_id!, 'trial'));
   }
 
   return Response.json({ ok: true });

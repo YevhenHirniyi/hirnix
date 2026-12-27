@@ -8,7 +8,9 @@ import { escapeHtml, giftDb, type InlineKeyboard } from '@/lib/gift/server';
 
 export type BotEvent =
   | 'start' | 'occupation' | 'work_setup' | 'country' | 'registered'
-  | 'guide' | 'contact' | 'stop' | 'resume';
+  | 'guide' | 'about' | 'contact' | 'stop' | 'resume'
+  /** Opened the trial form / sent it. */
+  | 'try' | 'trial';
 
 /** Never throws: statistics must not break the bot. */
 export async function logBotEvent(chatId: number, event: BotEvent, ad: string | null = null) {
@@ -70,7 +72,8 @@ export async function statsText(period: StatsPeriod): Promise<string> {
     lines.push('', '<b>Оголошення</b> (перейшли → Start → гайд)');
     for (const a of s.ads) lines.push(`• ${escapeHtml(cut(a.ad ?? 'без мітки'))}: ${a.clicks} → ${a.started} → <b>${a.registered}</b>`);
   }
-  lines.push('', '<b>Після гайда</b>', `📘 «Мій гайд»: ${taps('guide')}`, `💬 «Зв’язатися»: ${taps('contact')}`, `🔕 Вимкнули повідомлення: ${taps('stop')}`);
+  lines.push('', '<b>Після гайда</b>', `📘 «Мій гайд»: ${taps('guide')}`, `✨ «Про Hirnix»: ${taps('about')}`, `🚀 Відкрили форму тестового періоду: ${taps('try')}`,
+    `✅ Надіслали заявку на тест: <b>${taps('trial')}</b>`, `💬 «Зв’язатися»: ${taps('contact')}`, `🔕 Вимкнули повідомлення: ${taps('stop')}`);
   if (s.wanted.length) {
     lines.push('', '<b>Хотіли зв’язатися</b>');
     for (const w of s.wanted) {

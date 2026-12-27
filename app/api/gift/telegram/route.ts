@@ -17,6 +17,8 @@ import {
   onRegisterButton, onRegisterContact, onRegisterText, startRegistration,
   type RegisterResult, type TgContact, type TgFrom,
 } from '@/lib/gift/register';
+import { HERO_VIDEOS } from '@/config/site/assets';
+import { tryUrl } from '@/lib/gift/trial';
 import { logBotEvent } from '@/lib/gift/stats';
 
 /**
@@ -28,6 +30,8 @@ import { logBotEvent } from '@/lib/gift/stats';
  *                   c_… is the ad click saved by /tg
  *   contact, ro:…, rw:…, rk:…  answers of that registration
  *   /guide          the guide again               (menu button "📘 Мій гайд")
+ *   /about          video + what Hirnix is        (menu button "✨ Про Hirnix")
+ *   /try            the trial form /try inside Telegram (menu button "🚀 …" opens it at once)
  *   /contact        Telegram + phone of the studio (menu button "💬 Зв'язатися")
  *   /stop, /resume  bot messages off / on (commands only; no menu button)
  *   button c:<1-5>  CSAT answer, n:<0-10> NPS answer, f:skip skips "what to improve?" (lib/gift/survey.ts)
@@ -50,13 +54,18 @@ interface TgUpdate {
 }
 type Callback = NonNullable<TgUpdate['callback_query']>;
 
-const menu: ReplyKeyboard = {
-  keyboard: [[{ text: t.menu.guide }, { text: t.menu.contact }]],
+/** "Try" opens the trial form inside Telegram at once, filled in for this lead (lib/gift/trial.ts). */
+const menu = (leadId?: string): ReplyKeyboard => ({
+  keyboard: [
+    [{ text: t.menu.guide }, { text: t.menu.about }],
+    [{ text: t.menu.try, web_app: { url: tryUrl(leadId) } }],
+    [{ text: t.menu.contact }],
+  ],
   resize_keyboard: true,
   is_persistent: true,
   input_field_placeholder: t.menu.placeholder,
-};
-const menuFor = (lead: GiftLead | null) => (lead ? menu : undefined);
+});
+const menuFor = (lead: GiftLead | null) => (lead ? menu(lead.id) : undefined);
 
 const sendGuide = (chatId: number, text: string) => sendGuideDocument(chatId, escapeHtml(text), t.openGuide);
 
@@ -120,7 +129,7 @@ async function onStart(chatId: number, payload: string, username: string | null)
   }
 
   await sendGuide(chatId, t.welcome(lead.first_name));
-  await sendBotMessage(chatId, t.menuHint, menu);
+  await sendBotMessage(chatId, t.menuHint, menu(lead.id));
 
   await Promise.allSettled([
     // Server-only event: the visitor is in Telegram, not on the site.
@@ -153,7 +162,7 @@ async function onContactShared(chatId: number, from: TgFrom, contact: TgContact)
 async function onRegistered(chatId: number, res: RegisterResult) {
   if (res.kind === 'none') return;
   await sendGuide(chatId, t.welcome(res.kind === 'registered' ? res.lead.first_name : res.name));
-  await sendBotMessage(chatId, t.menuHint, menu);
+  await sendBotMessage(chatId, t.menuHint, menu(res.kind === 'registered' ? res.lead.id : undefined));
   if (res.kind === 'registered') await res.notify();
 }
 
@@ -162,6 +171,26 @@ async function onGuide(chatId: number, username?: string) {
   if (!lead) return startRegistration(chatId, username);
   await sendGuide(chatId, t.guideAgain(lead.first_name));
   await logBotEvent(chatId, 'guide');
+}
+
+const tryButton = (lead: GiftLead | null) => [{ text: t.menu.try, web_app: { url: tryUrl(lead?.id) } }];
+
+/** The home-page video with a short description. */
+async function onAbout(chatId: number) {
+  const lead = await leadByChat(chatId);
+  const video = HERO_VIDEOS.uk!;
+  const buttons = [tryButton(lead), [{ text: t.about.site, url: `${SITE.url}/?utm_source=telegram&utm_medium=bot&utm_campaign=gift` }]];
+  const sent = await tg('sendVideo', {
+    chat_id: chatId, video: `${SITE.url}${video.src}`, width: video.width, height: video.height, supports_streaming: true,
+    caption: t.about.text, parse_mode: 'HTML', reply_markup: { inline_keyboard: buttons },
+  });
+  if (!sent.ok) await sendBotMessage(chatId, t.about.text, buttons);
+  await logBotEvent(chatId, 'about');
+}
+
+/** /try typed as a command: a command cannot open a page by itself, so one button does. */
+async function onTry(chatId: number) {
+  await sendBotMessage(chatId, t.tryText, [tryButton(await leadByChat(chatId))]);
 }
 
 async function onContact(chatId: number) {
@@ -183,7 +212,7 @@ async function onStop(chatId: number) {
   const { data } = await giftDb().from('gift_leads').update({ drip_stopped_at: now, updated_at: now })
     .eq('telegram_chat_id', chatId).select('id, first_name, email, attribution');
   const lead = data?.[0];
-  await sendBotMessage(chatId, escapeHtml(t.stopped), lead ? menu : undefined);
+  await sendBotMessage(chatId, escapeHtml(t.stopped), lead ? menu(lead.id) : undefined);
   if (lead) {
     await Promise.allSettled([
       logBotEvent(chatId, 'stop'),
@@ -199,7 +228,7 @@ async function onResume(chatId: number, username?: string) {
     .eq('telegram_chat_id', chatId).select('id, first_name, email, attribution');
   const lead = data?.[0];
   if (!lead) return startRegistration(chatId, username);
-  await sendBotMessage(chatId, escapeHtml(t.resumed), menu);
+  await sendBotMessage(chatId, escapeHtml(t.resumed), menu(lead.id));
   await Promise.allSettled([
     logBotEvent(chatId, 'resume'),
     syncSheet(lead.id, { 'Розсилка': 'Активна' }),
@@ -351,6 +380,9 @@ async function onCallback(q: Callback) {
 /** Menu buttons send their label as text. stop / resume: keyboards sent before these buttons were removed. */
 const MENU_ACTIONS: Record<string, string> = {
   [t.menu.guide]: '/guide',
+  [t.menu.about]: '/about',
+  // Only from clients too old to open pages inside Telegram.
+  [t.menu.try]: '/try',
   [t.menu.contact]: '/contact',
   [t.menu.stop]: '/stop',
   [t.menu.resume]: '/resume',
@@ -381,6 +413,8 @@ export async function POST(request: Request) {
       const chatId = msg.chat.id;
       if (cmd === '/start') await onStart(chatId, (rest[0] ?? '').slice(0, 64), msg.from?.username ?? null);
       else if (cmd === '/guide') await onGuide(chatId, msg.from?.username);
+      else if (cmd === '/about') await onAbout(chatId);
+      else if (cmd === '/try') await onTry(chatId);
       else if (cmd === '/contact') await onContact(chatId);
       else if (cmd === '/stop') await onStop(chatId);
       else if (cmd === '/resume') await onResume(chatId, msg.from?.username);

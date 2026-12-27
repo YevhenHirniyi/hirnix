@@ -171,6 +171,7 @@ export const csLegal: LegalCopy = {
         ['Nezbytné', 'hx-consent (localStorage)', 'Hirnix', 'dokud volbu nezměníte nebo nevymažete data prohlížeče', 'Pamatuje si, zda jste souhlasili s analytickými a reklamními cookies.'],
         ['Nezbytné', 'hx-lang-hint (localStorage)', 'Hirnix', 'dokud nevymažete data prohlížeče', 'Pamatuje si, že jste zavřeli nabídku jiné jazykové verze nebo si jazyk vybrali sami.'],
         ['Nezbytné', 'hx-cc', 'Hirnix', '1 den', 'Kód země zjištěný podle IP adresy, abychom zobrazili ceny ve vaší měně.'],
+        ['Nezbytné', 'hx-try', 'Hirnix', '1 den', 'Když otevřete formulář zkušebního období z našeho telegramového bota: předvyplní údaje, které jste botovi už dali.'],
         ['Statistiky', '— (bez cookies)', 'Vercel Web Analytics', 'neukládá se v prohlížeči', 'Anonymně počítá zobrazení stránek. Návštěvníka rozpozná jen v rámci jednoho dne podle hashe, bez cookies.'],
         ['Statistiky', '— (bez cookies)', 'Vercel Speed Insights', 'neukládá se v prohlížeči', 'Měří rychlost načítání stránek.'],
         ['Analýza chování', 'cookies a localStorage Plerdy', 'Plerdy', 'podle pravidel Plerdy, až 1 rok', 'Zaznamenává kliknutí, posouvání a pohyb po stránce, abychom viděli, co je na webu nejasné. Pouze se souhlasem.'],

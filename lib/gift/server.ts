@@ -88,6 +88,16 @@ export function verifyUnsubscribe(id: string, sig: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/** Signed lead id for links that open something personal; `purpose` keeps them from being mixed up. */
+export const leadSignature = (purpose: string, id: string) =>
+  createHmac('sha256', secret()).update(`${purpose}:${id}`).digest('base64url');
+
+export function verifyLeadSignature(purpose: string, id: string, sig: string): boolean {
+  const a = Buffer.from(leadSignature(purpose, id));
+  const b = Buffer.from(sig);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export const unsubscribeUrl = (id: string) =>
   `${SITE.url}/api/gift/unsubscribe?id=${encodeURIComponent(id)}&sig=${unsubscribeSig(id)}`;
 
@@ -187,11 +197,11 @@ ${button(bot, t.reminderCta, true)}
 
 // ---------- Telegram (the gift bot, GIFT_BOT_TOKEN) ----------
 
-export type InlineKeyboard = { text: string; url?: string; callback_data?: string; copy_text?: { text: string } }[][];
+export type InlineKeyboard = { text: string; url?: string; callback_data?: string; copy_text?: { text: string }; web_app?: { url: string } }[][];
 
 /** The menu under the input field (stays until replaced). */
 export interface ReplyKeyboard {
-  keyboard: { text: string; request_contact?: boolean }[][];
+  keyboard: { text: string; request_contact?: boolean; web_app?: { url: string } }[][];
   resize_keyboard?: boolean;
   is_persistent?: boolean;
   input_field_placeholder?: string;

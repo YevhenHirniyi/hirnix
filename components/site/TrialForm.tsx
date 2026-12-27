@@ -20,6 +20,8 @@ interface Props {
   privacyHref: string;
   page: string;
   submitLabel: string;
+  /** Known answers to start with (the gift bot, app/(uk)/try). */
+  prefill?: { firstName?: string; phone?: string; email?: string; instagram?: string; type?: string };
 }
 
 const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
@@ -36,16 +38,16 @@ function newRequestId(): string {
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-export function TrialForm({ t, common, locale, privacyHref, page, submitLabel }: Props) {
+export function TrialForm({ t, common, locale, privacyHref, page, submitLabel, prefill }: Props) {
   const uid = useId();
   const nextServiceId = useRef(1);
-  const [firstName, setFirstName] = useState('');
+  const [firstName, setFirstName] = useState(prefill?.firstName ?? '');
   const [lastName, setLastName] = useState('');
   const [salon, setSalon] = useState('');
-  const [type, setType] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState<string | undefined>(undefined);
-  const [instagram, setInstagram] = useState('');
+  const [type, setType] = useState(prefill?.type ?? '');
+  const [email, setEmail] = useState(prefill?.email ?? '');
+  const [phone, setPhone] = useState<string | undefined>(prefill?.phone);
+  const [instagram, setInstagram] = useState(prefill?.instagram ?? '');
   const [services, setServices] = useState<Service[]>([{ id: 0, name: '', price: '', duration: '' }]);
   const [schedule, setSchedule] = useState<Day[]>(
     DAY_KEYS.map((_, i) => ({ on: i < 5, from: '09:00', to: '18:00' })),

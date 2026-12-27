@@ -1,0 +1,15 @@
+/* /try: the trial form opened inside Telegram (one narrow column, no site menu). */
+.try {
+  min-height: 100dvh; padding: 24px 16px 40px;
+  background: radial-gradient(120% 340px at 50% 0, var(--brand-soft), transparent), var(--background);
+}
+.try-head, .try-card { max-width: 560px; margin-inline: auto; }
+.try-head { padding: 0 4px 20px; }
+.try-logo { margin: 0 0 18px; font-size: 22px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: var(--text-primary); }
+.try-logo span { color: var(--brand-primary); }
+.try-head h1 { margin: 0 0 8px; font-size: clamp(26px, 7vw, 34px); font-weight: 800; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; }
+.try-head p:last-child { margin: 0; font-size: 16px; line-height: 1.5; color: var(--text-secondary); }
+.try-card {
+  padding: clamp(18px, 4vw, 28px); background: var(--surface); border: 1px solid var(--border-light); border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(23, 105, 76, 0.05), 0 18px 40px -24px rgba(23, 105, 76, 0.28);
+}
