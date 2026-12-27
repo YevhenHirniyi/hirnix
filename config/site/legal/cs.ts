@@ -41,7 +41,7 @@ export const csLegal: LegalCopy = {
             'jméno, uživatelské jméno a ID chatu z vašeho profilu na Telegramu;',
             'telefonní číslo, které sami sdílíte tlačítkem nebo napíšete, obor a forma práce a země;',
             'pokud jste přišli z reklamy: značky kampaně (UTM), identifikátor kliknutí Meta a typ prohlížeče;',
-            'vaše odpovědi na průzkumy v botu.',
+            'vaše odpovědi na průzkumy a stisknutí tlačítek v botu.',
           ] },
           { h4: 'Přímá komunikace' },
           'Pokud nám napíšete na Telegram, WhatsApp, Viber nebo e-mail či zavoláte, vidíme vaše jméno nebo přezdívku, číslo nebo adresu a obsah zpráv.',
@@ -93,7 +93,7 @@ export const csLegal: LegalCopy = {
           { ul: [
             'poptávky a komunikace, pokud nedojde k uzavření smlouvy — až 2 roky od posledního kontaktu;',
             'údaje zákazníků — po dobu trvání smlouvy a 3 roky po jejím skončení; účetní doklady — po dobu stanovenou českými předpisy (obvykle až 10 let);',
-            'značky kliknutí z reklamy a nedokončené registrace v botu — do 30 dnů;',
+            'značky kliknutí z reklamy a nedokončené registrace v botu — do 30 dnů, poté zůstává jen anonymní statistika;',
             'statistiky a cookies — po dobu uvedenou na stránce [Cookies](/cookies).',
           ] },
           'O dřívější smazání poptávky můžete požádat na {email}.',

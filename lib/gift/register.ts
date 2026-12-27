@@ -25,6 +25,7 @@ import {
   escapeHtml, giftDb, isClickToken, notifyOwner, pragueTime, sendBotMessage, sendMetaEvent, SHEET_STATUS, syncSheet, tg,
   type GiftLead, type InlineKeyboard, type ReplyKeyboard,
 } from '@/lib/gift/server';
+import { logBotEvent } from '@/lib/gift/stats';
 
 export type RegisterStep = 'occupation' | 'occupation_other' | 'work_setup' | 'country' | 'phone' | 'done' | 'blocked';
 
@@ -37,6 +38,8 @@ interface Session {
   country: GiftCountry | null;
   click_token: string | null;
   start_label: string | null;
+  /** Which ad brought the person: utm_content, else utm_campaign, else utm_source, else the start label. */
+  ad: string | null;
 }
 
 export interface TgFrom { id: number; first_name?: string; username?: string }
@@ -96,10 +99,16 @@ function ask(chatId: number, step: RegisterStep, username: Username) {
  * under way. Call only for chats that are not linked to a lead.
  */
 export async function startRegistration(chatId: number, username: Username, payload = '') {
-  const source: Partial<Session> = isClickToken(payload)
-    ? { click_token: payload, start_label: null }
+  let source: Partial<Session> = {};
+  if (isClickToken(payload)) {
+    const { data: click } = await giftDb().from('gift_clicks').select('attribution').eq('token', payload)
+      .maybeSingle<{ attribution: Record<string, string> | null }>();
+    const a = click?.attribution;
+    source = { click_token: payload, start_label: null, ad: a?.utm_content ?? a?.utm_campaign ?? a?.utm_source ?? null };
+  } else if (/^[\w-]{1,31}$/.test(payload)) {
     // Short label of a direct link. Longer values are old site-form tokens.
-    : /^[\w-]{1,31}$/.test(payload) ? { start_label: payload } : {};
+    source = { start_label: payload, ad: payload };
+  }
 
   const session = await getSession(chatId);
   if (session?.step === 'blocked') return;
@@ -112,11 +121,12 @@ export async function startRegistration(chatId: number, username: Username, payl
   const now = new Date().toISOString();
   const { error } = await giftDb().from('gift_bot_sessions').upsert({
     chat_id: chatId, step: 'occupation', occupation: null, occupation_other: null, work_setup: null, country: null,
-    click_token: null, start_label: null, ...source, created_at: now, updated_at: now,
+    click_token: null, start_label: null, ad: null, ...source, created_at: now, updated_at: now,
   });
   if (error) throw new Error(`Gift session create: ${error.message}`);
   await sendBotMessage(chatId, t.intro(`${SITE.url}/privacy`));
   await ask(chatId, 'occupation', username);
+  await logBotEvent(chatId, 'start', source.ad ?? null);
 }
 
 /** A tap on an answer button. False: the button is out of date. */
@@ -142,6 +152,10 @@ export async function onRegisterButton(chatId: number, username: Username, messa
     chat_id: chatId, message_id: messageId, text: answered, parse_mode: 'HTML', reply_markup: { inline_keyboard: [] },
   });
   await ask(chatId, next.step, username);
+  // "Інше" still waits for its text: that step is answered in onRegisterText.
+  if (next.step !== 'occupation_other') {
+    await logBotEvent(chatId, next.step === 'work_setup' ? 'occupation' : next.step === 'country' ? 'work_setup' : 'country', next.ad);
+  }
   return true;
 }
 
@@ -170,7 +184,10 @@ export async function onRegisterText(chatId: number, from: TgFrom, text: string)
   const session = await getSession(chatId);
   if (session?.step === 'occupation_other') {
     const next = await advance(chatId, 'occupation_other', { occupation_other: text.slice(0, 80), step: 'work_setup' });
-    if (next) await ask(chatId, next.step, from.username);
+    if (next) {
+      await ask(chatId, next.step, from.username);
+      await logBotEvent(chatId, 'occupation', next.ad);
+    }
     return { kind: 'none' };
   }
   if (session?.step === 'phone') {
@@ -264,6 +281,7 @@ async function finish(chatId: number, from: TgFrom, phone: string, phoneSource: 
 
   // Runs after the guide is on its way: a slow sheet must not delay it.
   const notify = () => Promise.allSettled([
+    logBotEvent(chatId, 'registered', claimed.ad),
     sendMetaEvent({
       name: 'Lead', eventId: `lead-${lead.id}`, phone, country: lead.country, externalId: lead.id,
       sourceUrl: `${SITE.url}${GIFT_BOT_LINK_PATH}`, userAgent: lead.user_agent, fbc: lead.fbc,

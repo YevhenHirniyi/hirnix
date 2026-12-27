@@ -12,8 +12,8 @@ The site path still works: `/gift` (form) → `/gift/thanks` → the same bot.
 - Only people with a @username may type the number; others must use the button. The owner sees «✅ з Telegram» / «✍️ написано вручну» in the notification and in the sheet column «Номер» (`attribution.phone_source`).
 - +7 numbers get the guide, but no lead is stored. A forwarded contact of another person is not accepted.
 - Meta gets a server `Lead` with the hashed phone and fbc. The consent text is `botConsent` in `config/gift/uk.ts`.
-- Clicks and unfinished registrations are deleted after 30 days (daily cron).
-- Apply `supabase/migrations/20261226_gift_bot_registration.sql` and `20261227_gift_bot_work_setup.sql` BEFORE deploying this code.
+- After 30 days (daily cron, `gift_cleanup()`) unfinished registrations are deleted; clicks and events stay as anonymous counts.
+- Apply `supabase/migrations/20261226_gift_bot_registration.sql` , `20261227_gift_bot_work_setup.sql` and `20261228_gift_bot_stats.sql` BEFORE deploying this code.
 
 ## What is where
 
@@ -84,6 +84,14 @@ Already in place: `NEXT_PUBLIC_SUPABASE_URL`, `TELEGRAM_BOT_TOKEN` / `TELEGRAM_C
 Every event updates one row per lead in the sheet (column "Lead ID", hidden): form submit (new row or "Заявок" +1),
 Telegram connected, answer to the question, nurture day, /stop, blocked bot, reminder email, unsubscribe.
 The tracking bot (GIFT_NOTIFY_*, falling back to the site notification bot) gets a short message for new leads, connections, answers, /stop and unsubscribes.
+
+## Statistics (/stats)
+
+- `/stats` in the owner's bot (GIFT_NOTIFY_*): clicks → Start → each question → guide, per ad, menu taps and who tapped «Зв’язатися»; buttons switch today / 7 days / all time. Only the chat GIFT_NOTIFY_CHAT_ID gets an answer.
+- Connect once after deploy: `npm run gift-bot owner`.
+- Events are in `gift_bot_events` (`lib/gift/stats.ts`), the counting is in SQL `gift_stats()`.
+- Ad label: utm_content, else utm_campaign, else utm_source, else the start label.
+- Automatic visits (ad review) are left out: 5+ clicks within 10 minutes from one browser outside the Instagram / Facebook apps.
 
 ## Bot menu and surveys
 

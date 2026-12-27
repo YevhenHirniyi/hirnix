@@ -41,7 +41,7 @@ export const deLegal: LegalCopy = {
             'Name, Benutzername und Chat-ID aus Ihrem Telegram-Profil;',
             'die Telefonnummer, die Sie selbst per Schaltfläche teilen oder eingeben, Ihr Tätigkeitsbereich, Ihre Arbeitsform und Ihr Land;',
             'wenn Sie über eine Anzeige kommen: Kampagnen-Tags (UTM), die Meta-Klick-ID und der Browsertyp;',
-            'Ihre Antworten auf Umfragen im Bot.',
+            'Ihre Antworten auf Umfragen und die im Bot angetippten Schaltflächen.',
           ] },
           { h4: 'Direkte Kommunikation' },
           'Wenn Sie uns über Telegram, WhatsApp, Viber oder per E-Mail schreiben oder anrufen, sehen wir Ihren Namen oder Benutzernamen, Ihre Nummer oder Adresse und den Inhalt der Nachrichten.',
@@ -93,7 +93,7 @@ export const deLegal: LegalCopy = {
           { ul: [
             'Anfragen und Korrespondenz ohne anschließenden Vertrag — bis zu 2 Jahre ab dem letzten Kontakt;',
             'Kundendaten — für die Vertragslaufzeit und 3 Jahre nach deren Ende; Buchhaltungsunterlagen — so lange, wie es das tschechische Recht verlangt (in der Regel bis zu 10 Jahre);',
-            'Klick-Tags aus Anzeigen und nicht abgeschlossene Registrierungen im Bot — bis zu 30 Tage;',
+            'Klick-Tags aus Anzeigen und nicht abgeschlossene Registrierungen im Bot — bis zu 30 Tage, danach bleiben nur anonyme Statistiken;',
             'Statistiken und Cookies — innerhalb der auf der Seite [Cookies](/cookies) genannten Fristen.',
           ] },
           'Eine frühere Löschung Ihrer Anfrage können Sie unter {email} verlangen.',

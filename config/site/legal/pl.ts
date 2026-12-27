@@ -41,7 +41,7 @@ export const plLegal: LegalCopy = {
             'imię, nazwa użytkownika i identyfikator czatu z Twojego profilu na Telegramie;',
             'numer telefonu, który sam(a) udostępniasz przyciskiem lub wpisujesz, branża, forma pracy i kraj;',
             'jeśli trafiłeś(-aś) do nas z reklamy: znaczniki kampanii (UTM), identyfikator kliknięcia Meta i typ przeglądarki;',
-            'Twoje odpowiedzi na ankiety w bocie.',
+            'Twoje odpowiedzi na ankiety i kliknięcia przycisków w bocie.',
           ] },
           { h4: 'Bezpośrednia korespondencja' },
           'Jeśli piszesz do nas na Telegramie, WhatsAppie, Viberze lub e-mailem albo dzwonisz, widzimy Twoje imię lub nazwę użytkownika, numer lub adres i treść wiadomości.',
@@ -93,7 +93,7 @@ export const plLegal: LegalCopy = {
           { ul: [
             'zgłoszenia i korespondencja, jeśli nie dojdzie do zawarcia umowy — do 2 lat od ostatniego kontaktu;',
             'dane klientów — przez czas trwania umowy i 3 lata po jej zakończeniu; dokumenty księgowe — tak długo, jak wymaga prawo czeskie (zwykle do 10 lat);',
-            'znaczniki kliknięć z reklam i niedokończone rejestracje w bocie — do 30 dni;',
+            'znaczniki kliknięć z reklam i niedokończone rejestracje w bocie — do 30 dni, potem zostają tylko anonimowe statystyki;',
             'statystyki i cookies — przez okresy podane na stronie [Cookies](/cookies).',
           ] },
           'O wcześniejsze usunięcie zgłoszenia możesz poprosić, pisząc na {email}.',

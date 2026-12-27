@@ -17,6 +17,7 @@ import {
   onRegisterButton, onRegisterContact, onRegisterText, startRegistration,
   type RegisterResult, type TgContact, type TgFrom,
 } from '@/lib/gift/register';
+import { logBotEvent } from '@/lib/gift/stats';
 
 /**
  * POST /api/gift/telegram — webhook of the gift bot (GIFT_BOT_TOKEN).
@@ -160,6 +161,7 @@ async function onGuide(chatId: number, username?: string) {
   const lead = await leadByChat(chatId);
   if (!lead) return startRegistration(chatId, username);
   await sendGuide(chatId, t.guideAgain(lead.first_name));
+  await logBotEvent(chatId, 'guide');
 }
 
 async function onContact(chatId: number) {
@@ -173,6 +175,7 @@ async function onContact(chatId: number) {
     phone_number: contacts.phoneDisplay.replace(/\s/g, ''),
     first_name: t.contact.contactName,
   });
+  await logBotEvent(chatId, 'contact');
 }
 
 async function onStop(chatId: number) {
@@ -183,6 +186,7 @@ async function onStop(chatId: number) {
   await sendBotMessage(chatId, escapeHtml(t.stopped), lead ? menu : undefined);
   if (lead) {
     await Promise.allSettled([
+      logBotEvent(chatId, 'stop'),
       syncSheet(lead.id, { 'Розсилка': 'Зупинено (/stop)' }),
       notifyOwner(`⏸ Гайд · /stop: ${escapeHtml(lead.first_name)} · ${escapeHtml(leadContact(lead))}`),
     ]);
@@ -197,6 +201,7 @@ async function onResume(chatId: number, username?: string) {
   if (!lead) return startRegistration(chatId, username);
   await sendBotMessage(chatId, escapeHtml(t.resumed), menu);
   await Promise.allSettled([
+    logBotEvent(chatId, 'resume'),
     syncSheet(lead.id, { 'Розсилка': 'Активна' }),
     notifyOwner(`▶️ Гайд · знову увімкнув повідомлення: ${escapeHtml(lead.first_name)} · ${escapeHtml(leadContact(lead))}`),
   ]);

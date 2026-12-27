@@ -10,12 +10,14 @@
  *   npm run gift-bot notify             tracking bot (GIFT_NOTIFY_BOT_TOKEN): finds your chat id
  *                                       (send /start to that bot first) and sends a test message
  *
+ *   npm run gift-bot owner [site-url]   tracking bot: registers the webhook and the /stats command
+ *
  * poll and webhook exclude each other: Telegram delivers updates either by
  * webhook or by getUpdates. After local testing, run `webhook` again.
  */
 
 const [cmd, arg] = process.argv.slice(2);
-const tokenVar = cmd === 'notify' ? 'GIFT_NOTIFY_BOT_TOKEN' : 'GIFT_BOT_TOKEN';
+const tokenVar = ['notify', 'owner'].includes(cmd) ? 'GIFT_NOTIFY_BOT_TOKEN' : 'GIFT_BOT_TOKEN';
 const token = process.env[tokenVar];
 const secret = process.env.GIFT_BOT_WEBHOOK_SECRET;
 if (!token) {
@@ -123,7 +125,6 @@ async function notify() {
     chatId = String(chats[chats.length - 1].id);
     console.log(`Set GIFT_NOTIFY_CHAT_ID=${chatId} in .env.local and Vercel.`);
   }
-  await api('setMyCommands', { commands: [] });
   await api('sendMessage', {
     chat_id: chatId,
     text: '✅ Бот відстеження «Різдвяного гайду» підключено. Сюди приходитимуть нові ліди, підключення Telegram, відповіді, /stop і відписки.',
@@ -131,9 +132,17 @@ async function notify() {
   console.log(`Test message sent via @${me.username}.`);
 }
 
-const commands = { setup, webhook, info, poll, notify };
+async function owner(site = 'https://www.hirnix.studio') {
+  if (!secret) throw new Error('GIFT_BOT_WEBHOOK_SECRET is missing');
+  const url = `${site.replace(/\/$/, '')}/api/gift/owner`;
+  await api('setMyCommands', { commands: [{ command: 'stats', description: 'Статистика бота гайду' }] });
+  await api('setWebhook', { url, secret_token: secret, allowed_updates: ALLOWED });
+  console.log(`Webhook set: ${url}`);
+}
+
+const commands = { setup, webhook, info, poll, notify, owner };
 if (!commands[cmd]) {
-  console.log('Usage: npm run gift-bot <setup|poll|webhook|info|notify> [url]');
+  console.log('Usage: npm run gift-bot <setup|poll|webhook|info|notify|owner> [url]');
   process.exit(1);
 }
 commands[cmd](arg).catch((err) => {

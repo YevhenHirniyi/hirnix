@@ -205,10 +205,15 @@ export interface TgResult {
 }
 
 /** Calls the gift bot's Bot API. Returns the parsed body (ok=false on failure). */
-export async function tg(method: string, payload: Record<string, unknown>): Promise<TgResult> {
-  const token = process.env.GIFT_BOT_TOKEN;
+export const tg = (method: string, payload: Record<string, unknown>) => callBot('GIFT_BOT_TOKEN', method, payload);
+
+/** The same for the owner's notification bot (/stats). */
+export const ownerTg = (method: string, payload: Record<string, unknown>) => callBot('GIFT_NOTIFY_BOT_TOKEN', method, payload);
+
+async function callBot(tokenVar: 'GIFT_BOT_TOKEN' | 'GIFT_NOTIFY_BOT_TOKEN', method: string, payload: Record<string, unknown>): Promise<TgResult> {
+  const token = process.env[tokenVar];
   if (!token) {
-    console.error('GIFT_BOT_TOKEN is not set');
+    console.error(`${tokenVar} is not set`);
     return { ok: false };
   }
   try {

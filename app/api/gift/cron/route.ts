@@ -8,7 +8,7 @@ import { giftDb, sendBotMessage, sendReminderEmail, syncSheet, type GiftLead } f
  *     form (while their token is still valid). Never a second one.
  *  2. The next nurture message (config/gift/drip.ts) to connected leads —
  *     at most one a day; /stop, unsubscribe or a blocked bot end it.
- *  3. Cleanup: ad clicks and bot registrations left unfinished for 30 days.
+ *  3. Cleanup after 30 days: unfinished registrations go, clicks and events stay as anonymous counts.
  */
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -87,11 +87,8 @@ export async function GET(request: Request) {
   }
 
   // 3. Cleanup
-  const old = new Date(now - 30 * 24 * 3_600_000).toISOString();
-  for (const { error } of await Promise.all([
-    db.from('gift_clicks').delete().lt('created_at', old),
-    db.from('gift_bot_sessions').delete().lt('updated_at', old).neq('step', 'blocked'),
-  ])) if (error) console.error('Gift cron cleanup error:', error.message);
+  const { error: cleanupError } = await db.rpc('gift_cleanup');
+  if (cleanupError) console.error('Gift cron cleanup error:', cleanupError.message);
 
   return Response.json({ ok: true, ...result });
 }

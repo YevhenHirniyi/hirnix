@@ -41,7 +41,7 @@ export const enLegal: LegalCopy = {
             'name, username and chat ID from your Telegram profile;',
             'the phone number you share with a button or type in, your field of work, how you work and your country;',
             'if you came from an ad: campaign tags (UTM), the Meta click ID and browser type;',
-            'your answers to surveys in the bot.',
+            'your answers to surveys and the buttons you tap in the bot.',
           ] },
           { h4: 'Direct messages' },
           'If you message us on Telegram, WhatsApp, Viber or by email, or call us, we see your name or username, number or address and the content of your messages.',
@@ -93,7 +93,7 @@ export const enLegal: LegalCopy = {
           { ul: [
             'requests and messages, if no contract follows — up to 2 years from the last contact;',
             'customer data — for the term of the contract and 3 years after it ends; accounting records — as long as Czech law requires (usually up to 10 years);',
-            'ad click tags and unfinished registrations in the bot — up to 30 days;',
+            'ad click tags and unfinished registrations in the bot — up to 30 days, after that only anonymous statistics remain;',
             'statistics and cookies — within the periods listed on the [Cookies](/cookies) page.',
           ] },
           'You can ask us to delete your request sooner — write to {email}.',
