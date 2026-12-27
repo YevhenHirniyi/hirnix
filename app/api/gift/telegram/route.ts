@@ -67,7 +67,8 @@ const menu = (leadId?: string): ReplyKeyboard => ({
 });
 const menuFor = (lead: GiftLead | null) => (lead ? menu(lead.id) : undefined);
 
-const sendGuide = (chatId: number, text: string) => sendGuideDocument(chatId, escapeHtml(text), t.openGuide);
+const sendGuide = (chatId: number, text: string, keyboard?: ReplyKeyboard) =>
+  sendGuideDocument(chatId, escapeHtml(text), t.openGuide, keyboard);
 
 async function leadByChat(chatId: number): Promise<GiftLead | null> {
   const { data } = await giftDb().from('gift_leads').select('*').eq('telegram_chat_id', chatId).maybeSingle<GiftLead>();
@@ -169,7 +170,8 @@ async function onRegistered(chatId: number, res: RegisterResult) {
 async function onGuide(chatId: number, username?: string) {
   const lead = await leadByChat(chatId);
   if (!lead) return startRegistration(chatId, username);
-  await sendGuide(chatId, t.guideAgain(lead.first_name));
+  // The menu goes along: Telegram keeps showing an old one until a message brings the new one.
+  await sendGuide(chatId, t.guideAgain(lead.first_name), menuFor(lead));
   await logBotEvent(chatId, 'guide');
 }
 
@@ -203,6 +205,7 @@ async function onContact(chatId: number) {
     chat_id: chatId,
     phone_number: contacts.phoneDisplay.replace(/\s/g, ''),
     first_name: t.contact.contactName,
+    reply_markup: menuFor(await leadByChat(chatId)),
   });
   await logBotEvent(chatId, 'contact');
 }

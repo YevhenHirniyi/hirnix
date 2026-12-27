@@ -256,8 +256,8 @@ export const sendBotMessage = (chatId: number, text: string, keyboard?: InlineKe
  * characters). Telegram downloads the file from guideUrl() (up to 20 MB).
  * If that fails, the text goes out as a message with an "open guide" button.
  */
-export async function sendGuideDocument(chatId: number, caption: string, openGuideLabel: string) {
-  const res = await tg('sendDocument', { chat_id: chatId, document: guideUrl(), caption, parse_mode: 'HTML' });
+export async function sendGuideDocument(chatId: number, caption: string, openGuideLabel: string, menu?: ReplyKeyboard) {
+  const res = await tg('sendDocument', { chat_id: chatId, document: guideUrl(), caption, parse_mode: 'HTML', ...(menu ? { reply_markup: menu } : {}) });
   if (!res.ok) await sendBotMessage(chatId, caption, [[{ text: openGuideLabel, url: guideUrl() }]]);
 }
 
